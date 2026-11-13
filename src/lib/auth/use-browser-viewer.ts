@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { hasSessionCookie, loadSupabase } from "@/lib/supabase/lazy";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import type { Role } from "./roles";
 
@@ -18,9 +18,10 @@ export type BrowserViewer =
     };
 
 let pending: Promise<BrowserViewer> | null = null;
+let pendingFor: boolean | null = null;
 
 async function load(): Promise<BrowserViewer> {
-  const supabase = createClient();
+  const supabase = await loadSupabase();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -60,20 +61,34 @@ export function useBrowserViewer(): BrowserViewer {
   useEffect(() => {
     if (!enabled) return;
     let active = true;
+    let unsubscribe: (() => void) | undefined;
     const refresh = () => {
-      pending ??= load().catch(() => ({ status: "signed-out" }) as const);
+      // Signing in or out happens on the server; a changed cookie means the cached answer is stale.
+      const cookie = hasSessionCookie();
+      if (cookie !== pendingFor) pending = null;
+      pendingFor = cookie;
+      // No session cookie: signed out, and the Supabase client never needs to load.
+      pending ??= cookie
+        ? load().catch(() => ({ status: "signed-out" }) as const)
+        : Promise.resolve({ status: "signed-out" } as const);
       void pending.then((v) => active && setViewer(v));
     };
     refresh();
-    const { data: sub } = createClient().auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
-        pending = null;
-        refresh();
-      }
-    });
+    if (hasSessionCookie()) {
+      void loadSupabase().then((supabase) => {
+        if (!active) return;
+        const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+          if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+            pending = null;
+            refresh();
+          }
+        });
+        unsubscribe = () => sub.subscription.unsubscribe();
+      });
+    }
     return () => {
       active = false;
-      sub.subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, [enabled]);
 

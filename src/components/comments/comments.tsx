@@ -7,7 +7,7 @@ import { Avatar } from "@/components/posts/avatar";
 import { isEditorRole } from "@/lib/auth/roles";
 import { useBrowserViewer } from "@/lib/auth/use-browser-viewer";
 import { formatRelative } from "@/lib/format";
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase } from "@/lib/supabase/lazy";
 import { cn } from "@/lib/utils";
 
 const MAX = 2000;
@@ -75,13 +75,16 @@ export function Comments({ postId, path }: { postId: string; path: string }) {
   useEffect(() => {
     if (!visible || viewerKey === "loading") return;
     let active = true;
-    void createClient()
-      .from("comments")
-      .select(COLUMNS)
-      .eq("post_id", postId)
-      .neq("status", "hidden")
-      .order("created_at", { ascending: true })
-      .limit(500)
+    void loadSupabase()
+      .then((supabase) =>
+        supabase
+          .from("comments")
+          .select(COLUMNS)
+          .eq("post_id", postId)
+          .neq("status", "hidden")
+          .order("created_at", { ascending: true })
+          .limit(500),
+      )
       .then(({ data, error }) => {
         if (!active) return;
         setLoadError(Boolean(error));
@@ -211,7 +214,9 @@ function Composer({
     if (busy || trimmed.length < 2) return;
     setBusy(true);
     setMessage(null);
-    const { data, error } = await createClient()
+    const { data, error } = await (
+      await loadSupabase()
+    )
       .from("comments")
       .insert({ post_id: postId, parent_id: parentId, body: trimmed })
       .select(COLUMNS)
@@ -307,12 +312,14 @@ function CommentItem({
   const pending = comment.status === "pending";
 
   const destroy = async () => {
-    const { error } = await createClient().from("comments").delete().eq("id", comment.id);
+    const { error } = await (await loadSupabase()).from("comments").delete().eq("id", comment.id);
     if (error) return setError(friendly(error.message));
     onRemoved(comment.id);
   };
   const hide = async () => {
-    const { error } = await createClient()
+    const { error } = await (
+      await loadSupabase()
+    )
       .from("comments")
       .update({ status: "hidden", held_reason: "moderator" })
       .eq("id", comment.id);
@@ -320,7 +327,9 @@ function CommentItem({
     onRemoved(comment.id);
   };
   const report = async (reason: string) => {
-    const { error } = await createClient()
+    const { error } = await (
+      await loadSupabase()
+    )
       .from("comment_reports")
       .insert({ comment_id: comment.id, reason });
     if (error && error.code !== "23505") return setError(friendly(error.message));

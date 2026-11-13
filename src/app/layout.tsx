@@ -10,10 +10,12 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   display: "swap",
 });
+// Article body font: not preloaded, so it doesn't compete with the headline font and hero image.
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
   variable: "--font-source-serif",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
