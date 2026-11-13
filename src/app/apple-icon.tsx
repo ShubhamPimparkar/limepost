@@ -1,8 +1,10 @@
 import { ImageResponse } from "next/og";
+import { BRAND, LogoMark } from "@/components/logo-mark";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
+/** iOS home-screen icon: the ink mark on a lime tile (iOS rounds the corners itself). */
 export default function AppleIcon() {
   return new ImageResponse(
     <div
@@ -12,10 +14,10 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#0b0c10",
+        background: BRAND.lime,
       }}
     >
-      <div style={{ width: 84, height: 84, borderRadius: 22, background: "#c8f135" }} />
+      <LogoMark variant="tile" size={132} style={{ marginTop: 4 }} />
     </div>,
     size,
   );

@@ -27,7 +27,7 @@ function layout({ preheader, body, footer }: { preheader: string; body: string; 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F3EE"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:16px">
 <tr><td style="padding:28px 28px 8px">
-<a href="${esc(absoluteUrl("/"))}" style="${font}font-size:24px;font-weight:800;color:#0B0C10;text-decoration:none"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#C8F135;margin-right:6px"></span>${esc(siteConfig.name)}</a>
+<a href="${esc(absoluteUrl("/"))}" style="${font}font-size:24px;font-weight:800;color:#0B0C10;text-decoration:none;letter-spacing:-0.5px"><img src="${esc(absoluteUrl("/logo.png"))}" width="32" height="32" alt="" style="vertical-align:middle;border-radius:8px;margin-right:8px;border:0">${esc(siteConfig.name.toLowerCase())}</a>
 </td></tr>
 <tr><td style="padding:8px 28px 28px;${font}color:#1A1C22;font-size:16px;line-height:1.6">${body}</td></tr>
 </table>

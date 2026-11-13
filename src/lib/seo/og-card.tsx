@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/logo-mark";
 import { siteConfig } from "@/lib/site";
 
 export const ogSize = { width: 1200, height: 630 };
@@ -32,8 +33,10 @@ export function OgCard({
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "0 72px" }}>
-        <div style={{ width: 30, height: 30, borderRadius: 8, background: "#c8f135" }} />
-        <div style={{ fontSize: 36, fontWeight: 700, letterSpacing: -1 }}>{siteConfig.name}</div>
+        <LogoMark variant="color" size={48} />
+        <div style={{ fontSize: 38, fontWeight: 700, letterSpacing: -1 }}>
+          {siteConfig.name.toLowerCase()}
+        </div>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 28, padding: "0 72px 56px" }}>
