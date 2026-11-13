@@ -1,0 +1,26 @@
+name: Fetch news
+
+# Pulls every active RSS source into the newsroom inbox every 30 minutes.
+# Needs two repository secrets: SITE_URL (e.g. https://limepost.in) and CRON_SECRET (same value as
+# the app's CRON_SECRET env var). Does nothing until both are set.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the fetch endpoint
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "SITE_URL or CRON_SECRET not set; skipping."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 90 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$SITE_URL/api/cron/fetch-news"

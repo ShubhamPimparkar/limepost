@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+/* Dark mode is class-based (next-themes) so readers can switch; dark is the default. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Design tokens: light ---------- */
+:root {
+  --background: #fafaf7;
+  --surface: #ffffff;
+  --surface-2: #f1f2f4;
+  --border: #e2e4e9;
+  --border-strong: #c9ccd4;
+  --foreground: #0b0c10;
+  --muted: #5a6070;
+  --accent: #c8f135; /* lime — fills only (buttons, logo mark) */
+  --accent-foreground: #0b0c10;
+  --accent-ink: #4a6b00; /* lime as readable text on light grounds */
+
+  /* Topic colours, darkened so text passes 4.5:1 on light */
+  --topic-news: #d0372c;
+  --topic-tech: #1f6fd1;
+  --topic-sports: #0f7f54;
+  --topic-movies-tv: #9a5b00;
+  --topic-business: #4a5ad1;
+  --topic-science: #0b7a89;
+  --topic-lifestyle: #b8337f;
+  --topic-gaming: #8240cf;
+}
+
+/* ---------- Design tokens: dark (default) ---------- */
+.dark {
+  --background: #0b0c10;
+  --surface: #14161d;
+  --surface-2: #1c1f28;
+  --border: #2a2e3a;
+  --border-strong: #3a3f4d;
+  --foreground: #f4f5f7;
+  --muted: #a6acba;
+  --accent: #c8f135;
+  --accent-foreground: #0b0c10;
+  --accent-ink: #c8f135;
+
+  --topic-news: #ff5b4f;
+  --topic-tech: #4d9fff;
+  --topic-sports: #2bd98a;
+  --topic-movies-tv: #ffb224;
+  --topic-business: #8b9cff;
+  --topic-science: #2dd4e8;
+  --topic-lifestyle: #ff7ac8;
+  --topic-gaming: #c084fc;
+}
+
+/* Expose tokens as Tailwind utilities: bg-surface, text-muted, border-border, bg-accent ... */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-ink: var(--accent-ink);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+
+  --radius-card: 16px;
+  --radius-hero: 20px;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Article body (rendered from editor HTML) ---------- */
+@layer components {
+  .article-body {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--foreground) 90%, var(--background));
+  }
+  .article-body > * + * {
+    margin-top: 1.5rem;
+  }
+  .article-body h2 {
+    margin-top: 2.5rem;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+    scroll-margin-top: 7rem;
+  }
+  .article-body h3 {
+    margin-top: 2rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .article-body a {
+    color: var(--accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .article-body ul,
+  .article-body ol {
+    padding-left: 1.5rem;
+  }
+  .article-body ul {
+    list-style: disc;
+  }
+  .article-body ol {
+    list-style: decimal;
+  }
+  .article-body li + li {
+    margin-top: 0.5rem;
+  }
+  .article-body blockquote {
+    border-left: 4px solid var(--accent);
+    padding-left: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--foreground);
+  }
+  .article-body img,
+  .article-body figure {
+    border-radius: var(--radius-card);
+  }
+  .article-body figcaption {
+    margin-top: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .article-body code {
+    border-radius: 6px;
+    background: var(--surface-2);
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+  }
+  .article-body pre {
+    overflow-x: auto;
+    border-radius: var(--radius-card);
+    background: var(--surface-2);
+    padding: 1rem 1.25rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* ---------- Social embeds (src/lib/embeds.ts) ---------- */
+@layer components {
+  .article-body .embed {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+  }
+  .article-body .embed-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--surface-2);
+  }
+  .article-body .embed-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  /* X and Instagram render their own cards; centre them and keep the pre-load link tidy. */
+  .article-body .embed-x,
+  .article-body .embed-instagram {
+    display: flex;
+    justify-content: center;
+    min-height: 120px;
+  }
+  .article-body .embed-x > blockquote,
+  .article-body .embed-instagram > blockquote {
+    width: 100%;
+    max-width: 540px;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 1.25rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .article-body .embed-instagram > iframe,
+  .article-body .embed-x .twitter-tweet-rendered {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}

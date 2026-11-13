@@ -1,0 +1,631 @@
+{
+  "_note": "Sample content for local development. Generated alongside supabase/seed.sql — keep them in sync.",
+  "authors": [
+    {
+      "username": "aarav_mehta",
+      "displayName": "Aarav Mehta",
+      "bio": "Sample author. Covers technology, science and games, with a soft spot for explaining hard things simply.",
+      "avatarUrl": null
+    },
+    {
+      "username": "priya_nair",
+      "displayName": "Priya Nair",
+      "bio": "Sample author. Writes about news, money and everyday life.",
+      "avatarUrl": null
+    },
+    {
+      "username": "rohan_kulkarni",
+      "displayName": "Rohan Kulkarni",
+      "bio": "Sample author. Follows sport and screen culture closely.",
+      "avatarUrl": null
+    }
+  ],
+  "tags": [
+    {
+      "slug": "ai",
+      "name": "AI"
+    },
+    {
+      "slug": "climate",
+      "name": "Climate"
+    },
+    {
+      "slug": "cloud",
+      "name": "Cloud"
+    },
+    {
+      "slug": "cricket",
+      "name": "Cricket"
+    },
+    {
+      "slug": "culture",
+      "name": "Culture"
+    },
+    {
+      "slug": "elections",
+      "name": "Elections"
+    },
+    {
+      "slug": "explainer",
+      "name": "Explainer"
+    },
+    {
+      "slug": "festivals",
+      "name": "Festivals"
+    },
+    {
+      "slug": "film",
+      "name": "Film"
+    },
+    {
+      "slug": "fitness",
+      "name": "Fitness"
+    },
+    {
+      "slug": "food",
+      "name": "Food"
+    },
+    {
+      "slug": "football",
+      "name": "Football"
+    },
+    {
+      "slug": "habits",
+      "name": "Habits"
+    },
+    {
+      "slug": "health",
+      "name": "Health"
+    },
+    {
+      "slug": "how-to",
+      "name": "How-to"
+    },
+    {
+      "slug": "indie",
+      "name": "Indie"
+    },
+    {
+      "slug": "investing",
+      "name": "Investing"
+    },
+    {
+      "slug": "media-literacy",
+      "name": "Media literacy"
+    },
+    {
+      "slug": "money",
+      "name": "Money"
+    },
+    {
+      "slug": "parents",
+      "name": "Parents"
+    },
+    {
+      "slug": "parliament",
+      "name": "Parliament"
+    },
+    {
+      "slug": "security",
+      "name": "Security"
+    },
+    {
+      "slug": "seo",
+      "name": "SEO"
+    },
+    {
+      "slug": "small-business",
+      "name": "Small business"
+    },
+    {
+      "slug": "space",
+      "name": "Space"
+    },
+    {
+      "slug": "streaming",
+      "name": "Streaming"
+    },
+    {
+      "slug": "training",
+      "name": "Training"
+    },
+    {
+      "slug": "travel",
+      "name": "Travel"
+    },
+    {
+      "slug": "tv",
+      "name": "TV"
+    },
+    {
+      "slug": "webdev",
+      "name": "Web dev"
+    },
+    {
+      "slug": "wellness",
+      "name": "Wellness"
+    }
+  ],
+  "posts": [
+    {
+      "id": "sample-01",
+      "slug": "run-ai-models-on-your-laptop",
+      "title": "A beginner's guide to running AI models on your laptop",
+      "excerpt": "You no longer need a data centre to try a language model. Here is what your laptop needs and how to get started.",
+      "contentHtml": "<p>Small, open language models can now run on an ordinary laptop. They work offline, keep your data on your machine and cost nothing per question.</p><h2>What your laptop needs</h2><p>Memory matters more than anything else. More RAM lets you load larger models, and a recent processor or graphics chip makes answers arrive faster.</p><h2>Where to start</h2><p>Begin with a small model and a desktop app that downloads and runs it for you. Once that works, try larger models and compare the quality of answers.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "tech",
+      "authorUsername": "aarav_mehta",
+      "tags": ["ai", "how-to"],
+      "publishedAt": "2026-11-11T06:30:00Z",
+      "updatedAt": "2026-11-11T06:30:00Z",
+      "readingTime": 1,
+      "featured": true,
+      "viewCount": 4200,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-02",
+      "slug": "passkeys-explained",
+      "title": "Passkeys explained: the end of passwords?",
+      "excerpt": "Passkeys let you sign in with your fingerprint or face instead of a password. Here is how they work and how to switch.",
+      "contentHtml": "<p>A passkey replaces a password with a pair of cryptographic keys. One stays on your device; the other sits with the website you sign in to.</p><h2>Why they are safer</h2><p>There is nothing to type, so there is nothing to steal with a fake login page. A passkey only works on the real site it was made for.</p><h2>How to switch</h2><p>Look for a passkey option in the security settings of the accounts you use most. Keep your old password until you are comfortable with the new sign-in.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "tech",
+      "authorUsername": "aarav_mehta",
+      "tags": ["security", "how-to"],
+      "publishedAt": "2026-11-10T23:30:00Z",
+      "updatedAt": "2026-11-10T23:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 3100,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-03",
+      "slug": "what-makes-a-website-fast",
+      "title": "What makes a website fast: Core Web Vitals in plain English",
+      "excerpt": "Google measures how quickly pages load, respond and stay steady. These three numbers decide how fast a site feels.",
+      "contentHtml": "<p>Core Web Vitals are three measurements of real visits to a page. They describe how fast the main content appears, how quickly the page responds and how much it jumps around.</p><h2>The three numbers</h2><p>Largest Contentful Paint tracks when the main content shows up. Interaction to Next Paint tracks how fast the page reacts to a tap. Cumulative Layout Shift tracks unexpected movement.</p><h2>How sites improve them</h2><p>Smaller images, fewer scripts and space reserved for ads and embeds make the biggest difference. Serving pages from servers close to readers helps too.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "tech",
+      "authorUsername": "aarav_mehta",
+      "tags": ["webdev", "seo"],
+      "publishedAt": "2026-11-10T16:30:00Z",
+      "updatedAt": "2026-11-10T16:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 1800,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-04",
+      "slug": "how-a-bill-becomes-law-in-india",
+      "title": "How a bill becomes law in India, step by step",
+      "excerpt": "From first reading to the President's assent, here is the journey every central law takes through Parliament.",
+      "contentHtml": "<p>A bill is a proposal for a new law or a change to an existing one. In India, most bills must pass both houses of Parliament before they can become law.</p><h2>Inside Parliament</h2><p>A bill is introduced, debated and often sent to a committee for closer study. Members can propose amendments before each house votes on it.</p><h2>The final step</h2><p>Once both houses agree on the same text, the bill goes to the President. With the President's assent, it becomes an Act and is published in the official gazette.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "news",
+      "authorUsername": "priya_nair",
+      "tags": ["explainer", "parliament"],
+      "publishedAt": "2026-11-10T15:30:00Z",
+      "updatedAt": "2026-11-10T15:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 2600,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-05",
+      "slug": "how-to-spot-fake-news",
+      "title": "How to spot fake news before you share it",
+      "excerpt": "A few quick checks can stop a false story in its tracks. Here is a routine that takes less than a minute.",
+      "contentHtml": "<p>False stories spread fastest when they make us angry or afraid. Pausing before you share is the single most useful habit.</p><h2>Check the source</h2><p>Look at who published the story and whether other trusted outlets report the same thing. Be wary of screenshots with no link to an original page.</p><h2>Check the picture</h2><p>Old photos often resurface with new captions. A reverse image search shows where and when a picture first appeared online.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "news",
+      "authorUsername": "priya_nair",
+      "tags": ["media-literacy", "how-to"],
+      "publishedAt": "2026-11-10T08:30:00Z",
+      "updatedAt": "2026-11-10T08:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 3900,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-06",
+      "slug": "why-elections-happen-in-phases",
+      "title": "Why elections in India happen in phases",
+      "excerpt": "Voting is spread over weeks so security forces and staff can move across the country. Here is how the schedule is planned.",
+      "contentHtml": "<p>India's general elections involve hundreds of millions of voters and polling stations in every kind of terrain. Running them all on one day would stretch staff and security too thin.</p><h2>How phases are planned</h2><p>The Election Commission groups constituencies into phases based on geography, security needs and local holidays. Forces move from one region to the next between phases.</p><h2>Why counting waits</h2><p>Votes from every phase are counted together on one day. This stops early results from influencing voters in later phases.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "news",
+      "authorUsername": "priya_nair",
+      "tags": ["explainer", "elections"],
+      "publishedAt": "2026-11-10T01:30:00Z",
+      "updatedAt": "2026-11-10T01:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 2200,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-07",
+      "slug": "how-to-read-a-cricket-scorecard",
+      "title": "How to read a cricket scorecard like a pro",
+      "excerpt": "Runs, balls, strike rates and economy: a quick guide to every column on the card.",
+      "contentHtml": "<p>A cricket scorecard packs a whole match into a few tables. Once you know what each column means, it tells the story of the game at a glance.</p><h2>The batting card</h2><p>Each batter's line shows runs scored, balls faced, fours and sixes. The strike rate shows how many runs they would score per hundred balls.</p><h2>The bowling card</h2><p>Bowlers are listed with overs bowled, maidens, runs conceded and wickets. Economy rate is the average number of runs given away per over.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "sports",
+      "authorUsername": "rohan_kulkarni",
+      "tags": ["cricket", "explainer"],
+      "publishedAt": "2026-11-10T00:30:00Z",
+      "updatedAt": "2026-11-10T00:30:00Z",
+      "readingTime": 1,
+      "featured": true,
+      "viewCount": 5100,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-08",
+      "slug": "offside-rule-explained",
+      "title": "The offside rule, finally explained",
+      "excerpt": "Football's most argued-about rule is simpler than it looks. Here is what referees are actually checking.",
+      "contentHtml": "<p>A player is offside if they are nearer the opponent's goal line than both the ball and the second-last defender when the ball is played to them.</p><h2>When it does not apply</h2><p>You cannot be offside in your own half, or from a throw-in, goal kick or corner. Being in an offside position is only an offence if you get involved in play.</p><h2>Why it exists</h2><p>Without the rule, attackers could wait beside the goal for long balls. Offside keeps teams compact and the game flowing through midfield.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "sports",
+      "authorUsername": "rohan_kulkarni",
+      "tags": ["football", "explainer"],
+      "publishedAt": "2026-11-09T17:30:00Z",
+      "updatedAt": "2026-11-09T17:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 2900,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-09",
+      "slug": "why-recovery-days-matter",
+      "title": "Why recovery days matter as much as training days",
+      "excerpt": "Muscles get stronger while you rest, not while you train. Here is how athletes plan their recovery.",
+      "contentHtml": "<p>Hard training creates tiny strains in muscles. The body repairs them during rest, and that repair is what makes you stronger.</p><h2>What recovery looks like</h2><p>Sleep comes first. Light movement, good food and enough water help the body repair itself between harder sessions.</p><h2>Signs you need more rest</h2><p>Lasting soreness, poor sleep and slower times can all mean you are training more than you are recovering.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "sports",
+      "authorUsername": "rohan_kulkarni",
+      "tags": ["fitness", "training"],
+      "publishedAt": "2026-11-09T10:30:00Z",
+      "updatedAt": "2026-11-09T10:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 1500,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-10",
+      "slug": "how-film-festivals-pick-films",
+      "title": "How film festivals pick their line-ups",
+      "excerpt": "Thousands of films apply and only a few are chosen. Here is what happens inside a selection committee.",
+      "contentHtml": "<p>Major film festivals receive far more submissions than they can screen. Programmers watch, shortlist and argue before a line-up is announced.</p><h2>What programmers look for</h2><p>Originality, strong storytelling and a clear point of view matter most. Festivals also try to balance countries, genres and first-time filmmakers.</p><h2>Why premieres matter</h2><p>Many festivals prefer films that have not screened elsewhere. A premiere brings press attention that helps a film find distributors.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "movies-tv",
+      "authorUsername": "rohan_kulkarni",
+      "tags": ["film", "festivals"],
+      "publishedAt": "2026-11-09T09:30:00Z",
+      "updatedAt": "2026-11-09T09:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 1700,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-11",
+      "slug": "why-streaming-shows-drop-all-episodes",
+      "title": "Why some streaming shows drop all episodes at once",
+      "excerpt": "Binge releases and weekly episodes each have a purpose. Here is how platforms choose between them.",
+      "contentHtml": "<p>Releasing a whole season at once lets viewers watch at their own pace. Weekly episodes keep a show in conversation for longer.</p><h2>The case for binge releases</h2><p>A full drop suits stories people want to finish quickly. It can bring a surge of new sign-ups in a single weekend.</p><h2>The case for weekly episodes</h2><p>A weekly schedule builds anticipation and discussion. Shows stay visible for months instead of days.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "movies-tv",
+      "authorUsername": "rohan_kulkarni",
+      "tags": ["streaming", "tv"],
+      "publishedAt": "2026-11-09T02:30:00Z",
+      "updatedAt": "2026-11-09T02:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 3300,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-12",
+      "slug": "guide-to-world-cinema",
+      "title": "A beginner's guide to world cinema on streaming",
+      "excerpt": "Subtitles are no barrier to a great story. Here is how to start exploring films from other countries.",
+      "contentHtml": "<p>Streaming services now carry films from dozens of countries. Picking well-reviewed titles from different regions is an easy way in.</p><h2>Start with genres you love</h2><p>If you enjoy thrillers or comedies at home, try the same genre from another country. Familiar structures make new settings easier to follow.</p><h2>Make subtitles easier</h2><p>Choose a comfortable text size and watch without distractions for the first few minutes. Most viewers stop noticing subtitles quickly.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "movies-tv",
+      "authorUsername": "rohan_kulkarni",
+      "tags": ["film", "streaming"],
+      "publishedAt": "2026-11-08T19:30:00Z",
+      "updatedAt": "2026-11-08T19:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 1400,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-13",
+      "slug": "repo-rate-and-your-emi",
+      "title": "What the repo rate is and how it changes your EMI",
+      "excerpt": "When the RBI moves the repo rate, loan payments often follow. Here is the chain from policy to your monthly instalment.",
+      "contentHtml": "<p>The repo rate is the rate at which the Reserve Bank of India lends short-term money to banks. It is one of the main tools the RBI uses to manage inflation.</p><h2>From banks to borrowers</h2><p>When borrowing becomes cheaper or dearer for banks, they usually adjust their own lending rates. Loans linked to an external benchmark change fastest.</p><h2>What it means for you</h2><p>A change in your loan's rate can alter the EMI or the number of months left to pay. Your bank's statement shows which one it adjusted.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "business",
+      "authorUsername": "priya_nair",
+      "tags": ["money", "explainer"],
+      "publishedAt": "2026-11-08T18:30:00Z",
+      "updatedAt": "2026-11-08T18:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 4600,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-14",
+      "slug": "sip-vs-lump-sum",
+      "title": "SIP vs lump sum: how each approach works",
+      "excerpt": "Investing a fixed amount every month and investing everything at once each have trade-offs. Here is how they differ.",
+      "contentHtml": "<p>A systematic investment plan, or SIP, invests a fixed sum at regular intervals. A lump sum puts the whole amount in at one time.</p><h2>How SIPs behave</h2><p>Because you buy at many different prices, you avoid putting everything in at a single high point. Regular saving also builds a habit.</p><h2>When a lump sum fits</h2><p>If you already hold a large amount and plan to stay invested for years, investing it at once keeps more money in the market for longer.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "business",
+      "authorUsername": "priya_nair",
+      "tags": ["money", "investing"],
+      "publishedAt": "2026-11-08T11:30:00Z",
+      "updatedAt": "2026-11-08T11:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 3700,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-15",
+      "slug": "small-shops-selling-online",
+      "title": "How small shops are selling online without a big budget",
+      "excerpt": "Messaging apps, online marketplaces and simple websites have lowered the cost of going digital.",
+      "contentHtml": "<p>A small shop can now take orders online without building an expensive app. Many start with the tools their customers already use.</p><h2>Start where customers are</h2><p>Product photos on a messaging app catalogue and a listing on local delivery platforms can bring the first online orders.</p><h2>Grow step by step</h2><p>Once orders are steady, a simple website and digital payments help the shop reach customers outside its neighbourhood.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "business",
+      "authorUsername": "priya_nair",
+      "tags": ["small-business", "how-to"],
+      "publishedAt": "2026-11-08T04:30:00Z",
+      "updatedAt": "2026-11-08T04:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 1300,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-16",
+      "slug": "how-vaccines-are-tested",
+      "title": "How vaccines are tested before they reach you",
+      "excerpt": "Every vaccine passes through lab studies and several phases of human trials. Here is what each stage checks.",
+      "contentHtml": "<p>Before a vaccine is approved, it is tested first in the laboratory and then in people. Each stage looks for different kinds of evidence.</p><h2>The trial phases</h2><p>Early trials check safety in small groups. Larger trials then measure how well the vaccine protects people compared with those who did not receive it.</p><h2>After approval</h2><p>Monitoring continues once a vaccine is in use. Rare side effects can only show up when very large numbers of people are vaccinated.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "science",
+      "authorUsername": "aarav_mehta",
+      "tags": ["health", "explainer"],
+      "publishedAt": "2026-11-08T03:30:00Z",
+      "updatedAt": "2026-11-08T03:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 2400,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-17",
+      "slug": "why-the-monsoon-arrives-when-it-does",
+      "title": "Why the monsoon arrives when it does",
+      "excerpt": "Heat over land, cooler oceans and shifting winds set the monsoon's timing each year.",
+      "contentHtml": "<p>In summer, land heats up faster than the sea around it. Warm air rises over land and moist ocean air flows in to replace it.</p><h2>The wind reversal</h2><p>This seasonal shift in winds carries moisture from the ocean over the subcontinent. Mountains force the air upward, where it cools and falls as rain.</p><h2>Why timing varies</h2><p>Ocean temperatures far away, such as in the Pacific, can speed up or delay the monsoon. That is why forecasters watch global patterns closely.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "science",
+      "authorUsername": "aarav_mehta",
+      "tags": ["climate", "explainer"],
+      "publishedAt": "2026-11-07T20:30:00Z",
+      "updatedAt": "2026-11-07T20:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 2000,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-18",
+      "slug": "what-is-a-black-hole",
+      "title": "What a black hole actually is",
+      "excerpt": "A region where gravity is so strong that nothing, not even light, can escape. Here is how they form and how we see them.",
+      "contentHtml": "<p>A black hole forms when a large amount of mass is squeezed into a very small space. Its gravity becomes strong enough to trap light.</p><h2>How they form</h2><p>Many black holes are born when very massive stars run out of fuel and collapse. Giant ones sit at the centres of most galaxies.</p><h2>How we find them</h2><p>Black holes themselves are invisible, but the gas and stars around them are not. Astronomers study that glowing matter and its motion.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "science",
+      "authorUsername": "aarav_mehta",
+      "tags": ["space", "explainer"],
+      "publishedAt": "2026-11-07T13:30:00Z",
+      "updatedAt": "2026-11-07T13:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 3500,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-19",
+      "slug": "morning-routine-that-sticks",
+      "title": "Building a morning routine that actually sticks",
+      "excerpt": "Small, repeatable steps beat a perfect plan you abandon in a week.",
+      "contentHtml": "<p>The best routine is one you can repeat on your worst morning. Start with one or two habits rather than a long list.</p><h2>Anchor new habits</h2><p>Attach a new habit to something you already do, such as stretching right after brushing your teeth. The old habit becomes the reminder.</p><h2>Plan the night before</h2><p>Laying out clothes and deciding breakfast in advance removes decisions from a busy morning.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "lifestyle",
+      "authorUsername": "priya_nair",
+      "tags": ["habits", "wellness"],
+      "publishedAt": "2026-11-07T12:30:00Z",
+      "updatedAt": "2026-11-07T12:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 2700,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-20",
+      "slug": "meal-prep-for-busy-weeks",
+      "title": "A simple guide to meal prep for busy weeks",
+      "excerpt": "An hour or two on the weekend can save time and money all week.",
+      "contentHtml": "<p>Meal prep means cooking or preparing parts of meals in advance. It does not have to mean eating the same dish every day.</p><h2>Prep ingredients, not just meals</h2><p>Cook a grain, chop vegetables and make one sauce. These can be combined into different meals through the week.</p><h2>Store food safely</h2><p>Cool cooked food quickly, keep it in sealed containers in the fridge and eat it within a few days.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "lifestyle",
+      "authorUsername": "priya_nair",
+      "tags": ["food", "how-to"],
+      "publishedAt": "2026-11-07T05:30:00Z",
+      "updatedAt": "2026-11-07T05:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 1900,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-21",
+      "slug": "plan-a-budget-weekend-trip",
+      "title": "How to plan a budget weekend trip",
+      "excerpt": "Travelling off-peak and booking smart can make a short break far cheaper.",
+      "contentHtml": "<p>A weekend trip does not need a big budget. The biggest savings come from when you travel and how you book.</p><h2>Pick the timing</h2><p>Leaving on a weekday evening or returning on a Monday can cut fares and room prices. Avoid long weekends when demand peaks.</p><h2>Spend where it counts</h2><p>Choose a simple stay in a central area so you can walk more and spend less on transport. Local food is often cheaper and better.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "lifestyle",
+      "authorUsername": "priya_nair",
+      "tags": ["travel", "how-to"],
+      "publishedAt": "2026-11-06T22:30:00Z",
+      "updatedAt": "2026-11-06T22:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 1600,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-22",
+      "slug": "why-indie-games-become-hits",
+      "title": "Indie games: why small studios make big hits",
+      "excerpt": "Small teams can take creative risks large studios avoid. That is often why their games stand out.",
+      "contentHtml": "<p>Independent studios work with small teams and smaller budgets. That freedom lets them try ideas that bigger publishers might consider too risky.</p><h2>A clear idea</h2><p>Many indie hits focus on one strong idea, such as a single mechanic or art style, and polish it until it shines.</p><h2>Players spread the word</h2><p>Streamers, reviews and word of mouth can turn a small release into a hit without a large marketing budget.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "gaming",
+      "authorUsername": "aarav_mehta",
+      "tags": ["indie", "culture"],
+      "publishedAt": "2026-11-06T21:30:00Z",
+      "updatedAt": "2026-11-06T21:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 2800,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-23",
+      "slug": "how-game-age-ratings-work",
+      "title": "How game ratings and age labels work",
+      "excerpt": "Age labels describe what a game contains so parents and players can choose. Here is what they cover.",
+      "contentHtml": "<p>Rating boards review games for content such as violence, language and online interaction. They then assign an age label.</p><h2>Reading the label</h2><p>The age number is only part of it. Content descriptors on the box or store page explain why a game received its rating.</p><h2>Settings at home</h2><p>Consoles and app stores let parents set limits by age rating, spending and online play.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "gaming",
+      "authorUsername": "aarav_mehta",
+      "tags": ["parents", "explainer"],
+      "publishedAt": "2026-11-06T14:30:00Z",
+      "updatedAt": "2026-11-06T14:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 1200,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    },
+    {
+      "id": "sample-24",
+      "slug": "cloud-gaming-explained",
+      "title": "Cloud gaming explained: playing without a console",
+      "excerpt": "Games run on remote servers and stream to your screen. Your internet connection decides how well it works.",
+      "contentHtml": "<p>With cloud gaming, the game runs on a powerful computer in a data centre. Video streams to your device and your button presses travel back.</p><h2>What you need</h2><p>A steady, fast internet connection matters more than the device. A wired connection or strong Wi-Fi reduces lag.</p><h2>Where it shines</h2><p>Cloud gaming lets you try big games on a phone, laptop or TV without buying expensive hardware.</p>",
+      "coverImage": null,
+      "coverAlt": null,
+      "categorySlug": "gaming",
+      "authorUsername": "aarav_mehta",
+      "tags": ["cloud", "explainer"],
+      "publishedAt": "2026-11-06T07:30:00Z",
+      "updatedAt": "2026-11-06T07:30:00Z",
+      "readingTime": 1,
+      "featured": false,
+      "viewCount": 2100,
+      "seoTitle": null,
+      "seoDescription": null,
+      "canonicalUrl": null
+    }
+  ]
+}
