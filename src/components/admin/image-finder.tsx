@@ -1,7 +1,7 @@
 "use client";
 
-import { ExternalLink, Search, Sparkles } from "lucide-react";
-import { useState, useTransition } from "react";
+import { ExternalLink, Search, Sparkles, X } from "lucide-react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   autoCover,
   findFreeImages,
@@ -39,6 +39,15 @@ export function ImageFinder({
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  // The picker is a modal over the editor: it needs room for a real grid and a preview.
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
 
   const search = (q: string, nextPage = 1) =>
     start(async () => {
@@ -92,18 +101,28 @@ export function ImageFinder({
 
   const noTitle = !context.title.trim();
 
+  const message =
+    status || error ? (
+      <p
+        role={error ? "alert" : "status"}
+        className={cn("text-xs", error ? "text-[var(--topic-news)]" : "text-muted")}
+      >
+        {error ?? status}
+      </p>
+    ) : null;
+
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={() => (open ? setOpen(false) : openFinder())}
+          onClick={openFinder}
           disabled={disabled || noTitle}
           className={small}
-          aria-expanded={open}
+          aria-haspopup="dialog"
         >
           <Search aria-hidden className="size-3.5" />
-          {open ? "Close search" : "Find free image"}
+          Find free image
         </button>
         <button
           type="button"
@@ -116,138 +135,199 @@ export function ImageFinder({
         </button>
       </div>
       {noTitle ? <p className="text-muted text-xs">Add a headline to search for images.</p> : null}
+      {open ? null : message}
 
-      {status || error ? (
-        <p
-          role={error ? "alert" : "status"}
-          className={cn("text-xs", error ? "text-[var(--topic-news)]" : "text-muted")}
-        >
-          {error ?? status}
-        </p>
-      ) : null}
+      <dialog
+        ref={dialog}
+        onClose={() => setOpen(false)}
+        aria-labelledby="image-finder-title"
+        className="bg-surface text-foreground border-border m-auto h-[min(780px,calc(100dvh-32px))] w-[min(1120px,calc(100vw-32px))] max-w-none overflow-hidden rounded-[var(--radius-card)] border p-0 shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      >
+        {open ? (
+          <div className="flex h-full flex-col">
+            <header className="border-border flex items-start gap-4 border-b px-5 py-4">
+              <div className="min-w-0 flex-1">
+                <h2 id="image-finder-title" className="font-display text-xl font-bold">
+                  Free images
+                </h2>
+                <p className="text-muted truncate text-sm">For “{context.title}”</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close"
+                className="hover:bg-surface-2 grid size-10 shrink-0 place-items-center rounded-full"
+              >
+                <X aria-hidden className="size-5" />
+              </button>
+            </header>
 
-      {open ? (
-        <div className="border-border bg-background flex flex-col gap-3 rounded-xl border p-3">
-          {/* Not a <form>: this sits inside the post editor's form. Enter searches instead of saving. */}
-          <div role="search" className="flex gap-2">
-            <label htmlFor="image-search" className="sr-only">
-              Search free images
-            </label>
-            <input
-              id="image-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key !== "Enter") return;
-                e.preventDefault();
-                if (query.trim().length >= 2) search(query.trim());
-              }}
-              placeholder="e.g. airport terminal"
-              className="border-border bg-surface focus:border-border-strong h-9 min-w-0 flex-1 rounded-lg border px-3 text-sm outline-none"
-            />
-            <button
-              type="button"
-              onClick={() => query.trim().length >= 2 && search(query.trim())}
-              disabled={pending}
-              className={small}
-            >
-              Search
-            </button>
-          </div>
-
-          {suggestions.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {suggestions.map((s) => (
+            <div className="border-border flex flex-col gap-3 border-b px-5 py-3">
+              {/* Not a <form>: the dialog sits inside the post editor's form. Enter searches. */}
+              <div role="search" className="flex gap-2">
+                <label htmlFor="image-search" className="sr-only">
+                  Search free images
+                </label>
+                <input
+                  id="image-search"
+                  type="search"
+                  value={query}
+                  autoFocus
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter") return;
+                    e.preventDefault();
+                    if (query.trim().length >= 2) search(query.trim());
+                  }}
+                  placeholder="e.g. airport terminal"
+                  className="border-border bg-background focus:border-border-strong h-11 min-w-0 flex-1 rounded-full border px-4 text-sm outline-none"
+                />
                 <button
-                  key={s}
                   type="button"
-                  onClick={() => search(s)}
-                  className={cn(
-                    "rounded-full px-2.5 py-1 text-xs",
-                    s === query ? "bg-foreground text-background" : "bg-surface-2 hover:underline",
-                  )}
+                  onClick={() => query.trim().length >= 2 && search(query.trim())}
+                  disabled={pending}
+                  className="bg-accent text-accent-foreground h-11 rounded-full px-5 text-sm font-semibold disabled:opacity-60"
                 >
-                  {s}
+                  Search
                 </button>
-              ))}
-            </div>
-          ) : null}
-
-          {images && images.length > 0 ? (
-            <>
-              <ul className="grid max-h-[420px] grid-cols-2 gap-2 overflow-y-auto pr-1">
-                {images.map((img) => (
-                  <li key={img.id}>
+              </div>
+              {suggestions.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-muted text-xs">Suggested:</span>
+                  {suggestions.map((s) => (
                     <button
+                      key={s}
                       type="button"
-                      onClick={() => setSelected(img)}
-                      aria-pressed={selected?.id === img.id}
-                      aria-label={`${img.title}, ${img.licenseLabel}`}
+                      onClick={() => search(s)}
                       className={cn(
-                        "relative block w-full overflow-hidden rounded-lg border-2",
-                        selected?.id === img.id ? "border-[var(--accent)]" : "border-transparent",
+                        "h-8 rounded-full px-3 text-xs font-medium",
+                        s === query
+                          ? "bg-foreground text-background"
+                          : "bg-surface-2 hover:bg-border",
                       )}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element -- Openverse thumbnails */}
-                      <img
-                        src={img.thumbnail}
-                        alt=""
-                        loading="lazy"
-                        className="bg-surface-2 aspect-video w-full object-cover"
-                      />
-                      <span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                        {img.licenseLabel}
-                      </span>
+                      {s}
                     </button>
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                onClick={() => search(query, page + 1)}
-                disabled={pending}
-                className={small}
-              >
-                More results
-              </button>
-            </>
-          ) : null}
-
-          {selected ? (
-            <div className="border-border flex flex-col gap-2 border-t pt-3 text-xs">
-              <p className="font-semibold">{selected.title}</p>
-              <p className="text-muted">
-                {selected.creator ? `By ${selected.creator} · ` : ""}
-                {selected.licenseLabel} · {selected.source}
-                {selected.width ? ` · ${selected.width}×${selected.height}` : ""}
-              </p>
-              <a
-                href={selected.landingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted hover:text-foreground inline-flex items-center gap-1 underline"
-              >
-                Check the original <ExternalLink aria-hidden className="size-3" />
-              </a>
-              <button
-                type="button"
-                onClick={() => use(selected)}
-                disabled={pending}
-                className="bg-accent text-accent-foreground h-9 rounded-full text-xs font-semibold disabled:opacity-60"
-              >
-                {pending ? "Working…" : "Use as cover"}
-              </button>
+                  ))}
+                </div>
+              ) : null}
+              {message}
             </div>
-          ) : null}
 
-          <p className="text-muted text-[11px] leading-relaxed">
-            Free-to-reuse images from Openverse (Wikimedia Commons, WordPress Photos, Flickr CC and
-            more). Only licences that allow commercial use; the credit line is added for you. Check
-            the original before publishing, especially photos of people.
-          </p>
-        </div>
-      ) : null}
+            <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+              <div className="min-h-0 flex-1 overflow-y-auto p-5">
+                {images && images.length > 0 ? (
+                  <>
+                    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                      {images.map((img) => (
+                        <li key={img.id}>
+                          <button
+                            type="button"
+                            onClick={() => setSelected(img)}
+                            onDoubleClick={() => use(img)}
+                            aria-pressed={selected?.id === img.id}
+                            aria-label={`${img.title}, ${img.licenseLabel}`}
+                            className={cn(
+                              "group relative block w-full overflow-hidden rounded-xl border-2 transition",
+                              selected?.id === img.id
+                                ? "border-[var(--accent)]"
+                                : "hover:border-border-strong border-transparent",
+                            )}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element -- Openverse thumbnails */}
+                            <img
+                              src={img.thumbnail}
+                              alt=""
+                              loading="lazy"
+                              className="bg-surface-2 aspect-video w-full object-cover"
+                            />
+                            <span className="absolute bottom-1.5 left-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                              {img.licenseLabel}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-5 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => search(query, page + 1)}
+                        disabled={pending}
+                        className={small}
+                      >
+                        {pending ? "Loading…" : "More results"}
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-muted py-16 text-center text-sm">
+                    {pending ? "Searching…" : "Search for a scene, place or object."}
+                  </p>
+                )}
+              </div>
+
+              <aside
+                aria-label="Selected image"
+                className="border-border flex max-h-[45%] shrink-0 flex-col gap-3 overflow-y-auto border-t p-5 md:max-h-none md:w-80 md:border-t-0 md:border-l"
+              >
+                {selected ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- preview of the selection */}
+                    <img
+                      src={selected.thumbnail}
+                      alt=""
+                      className="bg-surface-2 aspect-video w-full rounded-xl object-cover"
+                    />
+                    <p className="font-semibold">{selected.title}</p>
+                    <dl className="text-muted grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+                      <dt>By</dt>
+                      <dd className="text-foreground">{selected.creator ?? "Unknown"}</dd>
+                      <dt>Licence</dt>
+                      <dd className="text-foreground">{selected.licenseLabel}</dd>
+                      <dt>From</dt>
+                      <dd className="text-foreground capitalize">{selected.source}</dd>
+                      {selected.width ? (
+                        <>
+                          <dt>Size</dt>
+                          <dd className="text-foreground">
+                            {selected.width} × {selected.height}
+                          </dd>
+                        </>
+                      ) : null}
+                    </dl>
+                    <a
+                      href={selected.landingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-muted hover:text-foreground inline-flex items-center gap-1 text-xs underline"
+                    >
+                      Check the original <ExternalLink aria-hidden className="size-3" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => use(selected)}
+                      disabled={pending}
+                      className="bg-accent text-accent-foreground mt-auto h-11 rounded-full text-sm font-semibold disabled:opacity-60"
+                    >
+                      {pending ? "Working…" : "Use as cover"}
+                    </button>
+                  </>
+                ) : (
+                  <p className="text-muted text-sm">
+                    Select an image to see who made it and its licence. Double-click to use it
+                    straight away.
+                  </p>
+                )}
+                <p className="text-muted mt-2 text-[11px] leading-relaxed">
+                  Free-to-reuse images from Openverse. Only licences that allow commercial use; the
+                  credit line is added for you. Check the original before publishing, especially
+                  photos of people.
+                </p>
+              </aside>
+            </div>
+          </div>
+        ) : null}
+      </dialog>
     </div>
   );
 }
