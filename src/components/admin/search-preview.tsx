@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/logo-mark";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -16,9 +17,10 @@ export function SearchPreview({ siteName, host, path, title, description, date }
       <div className="flex items-center gap-3">
         <span
           aria-hidden
-          className="grid size-7 shrink-0 place-items-center rounded-full bg-[#f1f3f4] dark:bg-[#303134]"
+          className="grid size-7 shrink-0 place-items-center rounded-full bg-[#0b0c10]"
         >
-          <span className="size-3 rounded-[3px] bg-[#ffe14d]" />
+          {/* Same as the site favicon: the lemon mark on the dark tile. */}
+          <LogoMark variant="color" size={20} />
         </span>
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate text-sm text-[#202124] dark:text-[#dadce0]">{siteName}</span>
@@ -113,7 +115,7 @@ export function SocialPreview({
         ) : (
           <>
             <span className="flex items-center gap-1.5 text-[clamp(10px,1.6vw,14px)] font-bold">
-              <span className="size-2.5 rounded-[3px] bg-[#ffe14d]" /> Limepost
+              <LogoMark variant="color" size={18} /> limepost
             </span>
             <span className="flex flex-col gap-2">
               <span
