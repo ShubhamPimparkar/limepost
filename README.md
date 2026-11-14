@@ -74,8 +74,8 @@ or topic keeps the old URL working with a 301 redirect.
 - **Newsroom → Sources** (editors): add RSS/Atom feeds per topic. Each feed is fetched once to check it
   works before it's saved. 14 starter feeds are included; pause or remove any.
 - **Fetch now** pulls every active source. Duplicates are skipped by URL (tracking parameters removed)
-  and by headline within 3 days. Items older than 7 days are ignored; un-promoted items are deleted
-  after 14 days.
+  and by headline within 3 days. Items older than 2 days are ignored; un-promoted items are deleted
+  after 2 days.
 - **Newsroom → News inbox** (all staff): browse by topic, open the original, **Promote to draft** (creates a
   draft with the summary and the source credited on the article) or **Dismiss**.
 - Only headline, a ~400-character summary, link, image URL and source name are stored — never full

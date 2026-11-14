@@ -6,8 +6,8 @@ const USER_AGENT = `LimepostBot/1.0 (+${siteConfig.url})`;
 const TIMEOUT_MS = 12_000;
 const MAX_BYTES = 3 * 1024 * 1024;
 const MAX_ITEMS_PER_SOURCE = 40;
-const MAX_AGE_DAYS = 7; // ignore older items in a feed
-const KEEP_DAYS = 14; // delete un-promoted inbox items after this
+const MAX_AGE_DAYS = 2; // ignore older items in a feed
+const KEEP_DAYS = 2; // delete un-promoted inbox items after this
 const DUPLICATE_WINDOW_DAYS = 3; // same headline from two feeds within this window = one story
 
 export type SourceRow = {
