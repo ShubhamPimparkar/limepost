@@ -228,6 +228,13 @@ Fonts: Space Grotesk (display), Inter (UI), Source Serif 4 (article body).
 3. **Vercel** — import the GitHub repo, add the same env vars (plus `NEXT_PUBLIC_SITE_URL`),
    and connect the `limepost` domain. Every PR gets a preview deployment.
 
+## Analytics
+
+Vercel Web Analytics (`src/components/analytics.tsx`): cookieless page views, top pages, referrers,
+countries and devices. Newsroom, account, sign-in and newsletter-link pages are never sent, and query
+strings are stripped. Turn it on once in Vercel → project → **Analytics → Enable**; data appears after
+the next deploy. Nothing is sent in local development.
+
 ## Hosting region
 
 `vercel.json` runs the server code in Mumbai (`bom1`), next to the Supabase database (`ap-south-1`).

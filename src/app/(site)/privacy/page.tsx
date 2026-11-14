@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   const name = siteConfig.name;
   return (
-    <InfoPage title="Privacy policy" updated="13 November 2026">
+    <InfoPage title="Privacy policy" updated="14 November 2026">
       <p>
         This policy explains what {name} ({siteConfig.url}) collects when you read, sign in, comment
         or subscribe, why, and the choices you have.
@@ -37,6 +37,11 @@ export default function PrivacyPage() {
         <li>
           <strong>Newsletter</strong>: your email address, the topics and frequency you pick, and
           when we last emailed you.
+        </li>
+        <li>
+          <strong>Visit statistics</strong>: we use Vercel Web Analytics to count page views, which
+          pages are popular, referring sites, and country, browser and device type. It uses no
+          cookies and doesn&apos;t identify you or follow you across sites.
         </li>
         <li>
           <strong>Technical data</strong>: our hosting providers keep standard server logs (such as
@@ -87,9 +92,9 @@ export default function PrivacyPage() {
 
       <h2>Who processes it for us</h2>
       <p>
-        Supabase (database and sign-in), Vercel (hosting), Resend (sending email), Google (AdSense
-        ads; Google sign-in if you use it) and GitHub (sign-in if you use it). They process data
-        only to provide their service to us.
+        Supabase (database and sign-in), Vercel (hosting and visit statistics), Resend (sending
+        email), Google (AdSense ads; Google sign-in if you use it) and GitHub (sign-in if you use
+        it). They process data only to provide their service to us.
       </p>
 
       <h2>How long we keep it</h2>

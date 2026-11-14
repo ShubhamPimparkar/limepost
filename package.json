@@ -2,7 +2,7 @@
   "name": "limepost",
   "version": "0.1.0",
   "private": true,
-  "description": "Limepost \u2014 a multi-topic, SEO-first blog built on Next.js and Supabase",
+  "description": "Limepost — a multi-topic, SEO-first blog built on Next.js and Supabase",
   "engines": {
     "node": ">=20.9.0"
   },
@@ -27,6 +27,7 @@
     "@tiptap/pm": "^3.6.0",
     "@tiptap/react": "^3.6.0",
     "@tiptap/starter-kit": "^3.6.0",
+    "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "entities": "^8.0.0",
     "htmlparser2": "^12.0.0",
