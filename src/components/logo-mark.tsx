@@ -1,29 +1,34 @@
 import type { CSSProperties } from "react";
 
 /**
- * The Limepost mark: the letters "lp", the p's bowl a lemon slice, a leaf on the l.
+ * The Limepost mark: a tilted lemon with a leaf, carrying three headline lines ("fresh news").
  * Plain SVG with inline fills so it renders the same in pages, OG images (Satori) and icons.
  * Master files: public/brand/*.svg.
  */
 export const BRAND = {
+  lemon: "#FFE14D",
   lime: "#C8F135",
   ink: "#0B0C10",
-  pith: "#FBFDF0",
   leaf: "#2BD98A",
   leafDark: "#1E9E5F",
 } as const;
 
-/** Eight lemon segments around (70.2, 54). */
-export const SEGMENTS =
-  "M72.42 54.92 L83.57 54.93 A13.4 13.4 0 0 1 80.31 62.79 Z M71.12 56.22 L78.99 64.11 A13.4 13.4 0 0 1 71.13 67.37 Z M69.28 56.22 L69.27 67.37 A13.4 13.4 0 0 1 61.41 64.11 Z M67.98 54.92 L60.09 62.79 A13.4 13.4 0 0 1 56.83 54.93 Z M67.98 53.08 L56.83 53.07 A13.4 13.4 0 0 1 60.09 45.21 Z M69.28 51.78 L61.41 43.89 A13.4 13.4 0 0 1 69.27 40.63 Z M71.12 51.78 L71.13 40.63 A13.4 13.4 0 0 1 78.99 43.89 Z M72.42 53.08 L80.31 45.21 A13.4 13.4 0 0 1 83.57 53.07 Z";
-export const LEAF = "M24 11 C 24 4, 30 0, 38 1 C 37 8, 31 12, 24 11 Z";
+export const LEMON =
+  "M8 50 C 8 47, 11 45, 14 44 C 20 28, 36 22, 50 22 C 64 22, 80 28, 86 44 C 89 45, 92 47, 92 50 C 92 53, 89 55, 86 56 C 80 72, 64 78, 50 78 C 36 78, 20 72, 14 56 C 11 55, 8 53, 8 50 Z";
+export const LEAF = "M86 44 C 88 34, 94 28, 99 26 C 99 34, 94 41, 88 44 Z";
+/** The three headline lines: [x, y, width, height]. */
+export const LINES: readonly (readonly [number, number, number, number])[] = [
+  [28, 38, 44, 7],
+  [28, 49, 34, 6],
+  [28, 59, 22, 6],
+];
 
 type Variant =
-  /** Lime on dark backgrounds. */
+  /** Yellow lemon for dark backgrounds. */
   | "color"
-  /** Ink and lime, for light backgrounds. */
+  /** Yellow lemon with an ink outline, for light backgrounds. */
   | "mono"
-  /** Ink only, no leaf: on a lime tile (app icon). */
+  /** Ink lemon, no leaf: on a lemon-yellow tile (app icon). */
   | "tile";
 
 export function LogoMark({
@@ -40,9 +45,8 @@ export function LogoMark({
   /** Set when the mark stands alone as the only label; otherwise it is decorative. */
   title?: string;
 }) {
-  const letter = variant === "color" ? BRAND.lime : BRAND.ink;
-  const pith = variant === "color" ? BRAND.pith : BRAND.lime;
-  const segments = variant === "color" ? BRAND.lime : BRAND.ink;
+  const body = variant === "tile" ? BRAND.ink : BRAND.lemon;
+  const lines = variant === "tile" ? BRAND.lemon : BRAND.ink;
   const leaf = variant === "color" ? BRAND.leaf : variant === "mono" ? BRAND.leafDark : null;
   return (
     <svg
@@ -55,18 +59,18 @@ export function LogoMark({
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      <rect x="16" y="10" width="14" height="64" rx="7" fill={letter} />
-      {leaf ? <path d={LEAF} fill={leaf} /> : null}
-      <circle cx="70.2" cy="54" r="20" fill={letter} />
-      <circle cx="70.2" cy="54" r="16.2" fill={pith} />
-      <path
-        d={SEGMENTS}
-        fill={segments}
-        stroke={segments}
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      <rect x="40" y="34" width="14" height="60" rx="7" fill={letter} />
+      <g transform="rotate(-20 50 50)">
+        <path
+          d={LEMON}
+          fill={body}
+          stroke={variant === "mono" ? BRAND.ink : undefined}
+          strokeWidth={variant === "mono" ? 2.5 : undefined}
+        />
+        {leaf ? <path d={LEAF} fill={leaf} /> : null}
+        {LINES.map(([x, y, w, h]) => (
+          <rect key={y} x={x} y={y} width={w} height={h} rx={h / 2} fill={lines} />
+        ))}
+      </g>
     </svg>
   );
 }

@@ -13,10 +13,10 @@ export function GET() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: BRAND.lime,
+        background: BRAND.lemon,
       }}
     >
-      <LogoMark variant="tile" size={380} style={{ marginTop: 10 }} />
+      <LogoMark variant="tile" size={430} />
     </div>,
     { width: 512, height: 512 },
   );

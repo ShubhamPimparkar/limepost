@@ -4,7 +4,7 @@ import { BRAND, LogoMark } from "@/components/logo-mark";
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-/** iOS home-screen icon: the ink mark on a lime tile (iOS rounds the corners itself). */
+/** iOS home-screen icon: the ink lemon on a lemon-yellow tile (iOS rounds the corners itself). */
 export default function AppleIcon() {
   return new ImageResponse(
     <div
@@ -14,10 +14,10 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: BRAND.lime,
+        background: BRAND.lemon,
       }}
     >
-      <LogoMark variant="tile" size={132} style={{ marginTop: 4 }} />
+      <LogoMark variant="tile" size={150} />
     </div>,
     size,
   );
