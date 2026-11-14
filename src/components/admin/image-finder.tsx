@@ -31,6 +31,17 @@ const NOTES: Record<ImageProvider, string> = {
     "Creative Commons and public-domain images (Flickr, Wikimedia Commons, WordPress Photos…). Only licences that allow commercial use; the credit line is added for you.",
 };
 
+/**
+ * A server action call can fail when the site was redeployed while this page stayed open (the
+ * page still has the old version's action ids) or when the connection drops.
+ */
+const staleOrOffline = () =>
+  ({
+    ok: false,
+    message:
+      "The newsroom was updated or the connection dropped. Reload the page (Cmd+R / Ctrl+R) and try again.",
+  }) as const;
+
 export function ImageFinder({
   context,
   providers,
@@ -66,7 +77,7 @@ export function ImageFinder({
     start(async () => {
       setError(null);
       setQuery(q);
-      const res = await findFreeImages(provider, q, nextPage);
+      const res = await findFreeImages(provider, q, nextPage).catch(staleOrOffline);
       if (!res.ok) {
         setError(res.message);
         return;
@@ -88,7 +99,7 @@ export function ImageFinder({
     start(async () => {
       setError(null);
       setStatus("Importing…");
-      const res = await importCover(img.id);
+      const res = await importCover(img.id).catch(staleOrOffline);
       setStatus(null);
       if (!res.ok) return setError(res.message);
       onPick(res.cover);
@@ -99,7 +110,7 @@ export function ImageFinder({
     start(async () => {
       setError(null);
       setStatus("Finding a good image…");
-      const res = await autoCover(context);
+      const res = await autoCover(context).catch(staleOrOffline);
       setStatus(null);
       if (!res.ok) return setError(res.message);
       onPick(res.cover);
