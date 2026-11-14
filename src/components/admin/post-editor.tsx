@@ -23,6 +23,7 @@ import { formatDate } from "@/lib/format";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { AiPanel, type AppliedDraft } from "./ai-panel";
+import { ImageFinder } from "./image-finder";
 import { PanelHeader, paneSection } from "./panel";
 import { RichTextEditor } from "./rich-text-editor";
 import { LengthMeter, SearchPreview, SocialPreview } from "./search-preview";
@@ -77,6 +78,9 @@ export function PostEditor({ role, categories, post, notice }: Props) {
   const [coverAlt, setCoverAlt] = useState(post?.coverAlt ?? "");
   const [coverBusy, setCoverBusy] = useState(false);
   const [coverError, setCoverError] = useState<string | null>(null);
+  const [coverCredit, setCoverCredit] = useState(post?.coverCredit ?? "");
+  const [coverCreditUrl, setCoverCreditUrl] = useState(post?.coverCreditUrl ?? "");
+  const [coverLicenseUrl, setCoverLicenseUrl] = useState(post?.coverLicenseUrl ?? "");
   const [scheduleLocal, setScheduleLocal] = useState(
     status === "scheduled" ? toLocalInput(post?.publishedAt ?? null) : "",
   );
@@ -128,6 +132,10 @@ export function PostEditor({ role, categories, post, notice }: Props) {
     setCoverBusy(true);
     try {
       setCover(await uploadPostImage(file));
+      // Your own upload: clear any credit left from a free image.
+      setCoverCredit("");
+      setCoverCreditUrl("");
+      setCoverLicenseUrl("");
     } catch (err) {
       setCoverError(err instanceof Error ? err.message : "Upload failed.");
     } finally {
@@ -179,6 +187,7 @@ export function PostEditor({ role, categories, post, notice }: Props) {
         <input type="hidden" name="contentHtml" value={html} />
         <input type="hidden" name="contentJson" value={json ? JSON.stringify(json) : ""} />
         <input type="hidden" name="coverImage" value={cover} />
+        <input type="hidden" name="coverLicenseUrl" value={coverLicenseUrl} />
         <input type="hidden" name="scheduledAt" value={scheduledAtIso} />
         <input type="hidden" name="aiAssisted" value={aiAssisted ? "1" : ""} />
 
@@ -665,6 +674,47 @@ export function PostEditor({ role, categories, post, notice }: Props) {
                 className={field}
               />
             </div>
+            <ImageFinder
+              disabled={locked || pending}
+              context={{ title, excerpt, topic: categoryName }}
+              onPick={(c) => {
+                setCover(c.url);
+                if (c.alt) setCoverAlt(c.alt);
+                setCoverCredit(c.credit);
+                setCoverCreditUrl(c.creditUrl);
+                setCoverLicenseUrl(c.licenseUrl ?? "");
+                setCoverError(null);
+              }}
+            />
+            {cover ? (
+              <div className="flex flex-col gap-2">
+                <label htmlFor="coverCredit" className={label}>
+                  Image credit
+                </label>
+                <input
+                  id="coverCredit"
+                  name="coverCredit"
+                  value={coverCredit}
+                  onChange={(e) => setCoverCredit(e.target.value)}
+                  maxLength={300}
+                  placeholder="Photo: Apple Newsroom"
+                  className={field}
+                />
+                <label htmlFor="coverCreditUrl" className="sr-only">
+                  Credit link
+                </label>
+                <input
+                  id="coverCreditUrl"
+                  name="coverCreditUrl"
+                  type="url"
+                  value={coverCreditUrl}
+                  onChange={(e) => setCoverCreditUrl(e.target.value)}
+                  placeholder="https://… (link to the original)"
+                  className={field}
+                />
+                <p className="text-muted text-xs">Shown under the cover on the story.</p>
+              </div>
+            ) : null}
           </fieldset>
 
           {/* ---------- Danger zone ---------- */}

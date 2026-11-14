@@ -39,6 +39,10 @@ export type Post = PostSummary & {
   sourceUrl: string | null;
   /** "original" | "aggregated" | "ai_assisted" */
   sourceType: string;
+  /** Credit line for the cover image, e.g. “Photo: … by …, CC BY 2.0”. */
+  coverCredit: string | null;
+  coverCreditUrl: string | null;
+  coverLicenseUrl: string | null;
 };
 
 export type Paginated<T> = {

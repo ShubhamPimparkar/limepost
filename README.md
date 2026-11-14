@@ -105,6 +105,19 @@ Set `GEMINI_API_KEY` in `.env.local` (free key from Google AI Studio). Then:
 - Limits: `AI_DAILY_LIMIT` drafts per person per day (default 25, resets at midnight IST), logged in
   `ai_generations`. Free-tier prompts may be used by Google to improve its models — don't send private data.
 
+### Free cover images (Openverse)
+
+- **Editor → Cover image → Find free image** searches [Openverse](https://openverse.org) (Wikimedia
+  Commons, the WordPress Photo Directory, Flickr Creative Commons, NASA, StockSnap…) using search terms
+  Gemini writes from the headline (keywords if AI is off). Only licences that allow commercial use and
+  edits are shown (CC0, public domain, CC BY, CC BY-SA). **Pick one for me** chooses the best wide image.
+- The chosen image is copied into our storage (resized to 1600 px WebP) and gets a credit line with
+  links to the original and its licence, shown under the cover. You can edit the credit for your own
+  or press-kit images.
+- **Draft with AI** from the news inbox adds a free cover the same way (best effort).
+- Always check the original before publishing, especially photos of real people.
+- No key needed (anonymous limit: about 20 searches a minute, 200 a day).
+
 ### One-time Supabase Auth setup
 
 1. **Authentication → URL Configuration**: Site URL `http://localhost:3000`; add redirect URL

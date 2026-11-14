@@ -36,13 +36,16 @@ export type PostRow = SummaryRow & {
   source_name: string | null;
   source_url: string | null;
   source_type: string;
+  cover_credit: string | null;
+  cover_credit_url: string | null;
+  cover_license_url: string | null;
   tags: Tag[];
 };
 
 export const SUMMARY_COLUMNS =
   "id, slug, title, excerpt, cover_image, cover_alt, published_at, updated_at, reading_time, featured, view_count, categories!inner(slug), profiles!posts_author_id_fkey!inner(username, display_name, bio, avatar_url)";
 
-export const POST_COLUMNS = `${SUMMARY_COLUMNS}, content_html, seo_title, seo_description, canonical_url, source_name, source_url, source_type, tags(slug, name)`;
+export const POST_COLUMNS = `${SUMMARY_COLUMNS}, content_html, seo_title, seo_description, canonical_url, source_name, source_url, source_type, cover_credit, cover_credit_url, cover_license_url, tags(slug, name)`;
 
 const toAuthor = (r: AuthorRow): Author => ({
   username: r.username,
@@ -80,6 +83,9 @@ export function toPost(r: PostRow): Post {
     sourceName: r.source_name,
     sourceUrl: r.source_url,
     sourceType: r.source_type,
+    coverCredit: r.cover_credit ?? null,
+    coverCreditUrl: r.cover_credit_url ?? null,
+    coverLicenseUrl: r.cover_license_url ?? null,
   };
 }
 

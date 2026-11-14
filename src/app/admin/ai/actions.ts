@@ -10,6 +10,7 @@ import { aiUsedToday, dailyAiLimit, logAiUse } from "@/lib/ai/usage";
 import { isStaffRole } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/auth/viewer";
 import { getCategory } from "@/lib/categories";
+import { pickCover } from "@/lib/images/auto";
 import { readingTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -68,6 +69,18 @@ export async function promoteWithAi(formData: FormData) {
   }
 
   const title = draft.headlines[0] ?? item.title;
+  // A free, credited cover image (Openverse) — best effort, never blocks the draft.
+  const userId = (await getViewer())?.userId;
+  const cover = userId
+    ? await Promise.race([
+        pickCover(supabase, userId, {
+          title,
+          excerpt: draft.standfirst,
+          topic: getCategory(item.categories.slug)?.name,
+        }).catch(() => null),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 25_000)),
+      ])
+    : null;
   const base = slugify(title).slice(0, 80).replace(/-+$/, "") || "story";
   let postId: string | null = null;
   for (let attempt = 0; attempt < 6 && !postId; attempt++) {
@@ -93,6 +106,15 @@ export async function promoteWithAi(formData: FormData) {
         source_type: "ai_assisted",
         source_url: item.url,
         source_name: item.news_sources.name,
+        ...(cover
+          ? {
+              cover_image: cover.url,
+              cover_alt: cover.alt || title,
+              cover_credit: cover.credit,
+              cover_credit_url: cover.creditUrl,
+              cover_license_url: cover.licenseUrl,
+            }
+          : {}),
       })
       .select("id")
       .single();

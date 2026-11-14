@@ -36,6 +36,9 @@ function toPost(p: SamplePost): Post {
     sourceName: null,
     sourceUrl: null,
     sourceType: "original",
+    coverCredit: null,
+    coverCreditUrl: null,
+    coverLicenseUrl: null,
   };
 }
 

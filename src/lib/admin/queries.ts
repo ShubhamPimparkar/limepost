@@ -116,6 +116,9 @@ export type EditablePost = {
   sourceName: string | null;
   sourceUrl: string | null;
   sourceType: string;
+  coverCredit: string | null;
+  coverCreditUrl: string | null;
+  coverLicenseUrl: string | null;
   authorId: string;
   authorName: string;
   tags: string;
@@ -139,6 +142,9 @@ type RawEditable = {
   source_name: string | null;
   source_url: string | null;
   source_type: string;
+  cover_credit: string | null;
+  cover_credit_url: string | null;
+  cover_license_url: string | null;
   author_id: string;
   categories: { slug: string };
   profiles: { display_name: string };
@@ -151,7 +157,7 @@ export async function getEditablePost(id: string): Promise<EditablePost> {
   const { data, error } = await supabase
     .from("posts")
     .select(
-      "id, title, slug, excerpt, content_html, content_json, cover_image, cover_alt, status, featured, published_at, seo_title, seo_description, review_note, source_name, source_url, source_type, author_id, categories!inner(slug), profiles!posts_author_id_fkey!inner(display_name), tags(name)",
+      "id, title, slug, excerpt, content_html, content_json, cover_image, cover_alt, status, featured, published_at, seo_title, seo_description, review_note, source_name, source_url, source_type, cover_credit, cover_credit_url, cover_license_url, author_id, categories!inner(slug), profiles!posts_author_id_fkey!inner(display_name), tags(name)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -177,6 +183,9 @@ export async function getEditablePost(id: string): Promise<EditablePost> {
     sourceName: r.source_name,
     sourceUrl: r.source_url,
     sourceType: r.source_type,
+    coverCredit: r.cover_credit,
+    coverCreditUrl: r.cover_credit_url,
+    coverLicenseUrl: r.cover_license_url,
     authorId: r.author_id,
     authorName: r.profiles.display_name,
     tags: (r.tags ?? []).map((t) => t.name).join(", "),

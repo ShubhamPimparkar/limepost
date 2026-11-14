@@ -106,6 +106,35 @@ export function ArticleView({
             sizes="(min-width: 1280px) 1232px, 100vw"
             priority
           />
+          {post.coverCredit ? (
+            <figcaption className="text-muted mt-2.5 text-xs">
+              {post.coverCreditUrl ? (
+                <a
+                  href={post.coverCreditUrl}
+                  target="_blank"
+                  rel="nofollow noopener noreferrer"
+                  className="hover:text-foreground hover:underline"
+                >
+                  {post.coverCredit}
+                </a>
+              ) : (
+                post.coverCredit
+              )}
+              {post.coverLicenseUrl ? (
+                <>
+                  {" · "}
+                  <a
+                    href={post.coverLicenseUrl}
+                    target="_blank"
+                    rel="license nofollow noopener noreferrer"
+                    className="hover:text-foreground underline"
+                  >
+                    Licence
+                  </a>
+                </>
+              ) : null}
+            </figcaption>
+          ) : null}
         </figure>
       ) : null}
 
