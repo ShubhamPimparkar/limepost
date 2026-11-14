@@ -215,6 +215,12 @@ Fonts: Space Grotesk (display), Inter (UI), Source Serif 4 (article body).
 3. **Vercel** — import the GitHub repo, add the same env vars (plus `NEXT_PUBLIC_SITE_URL`),
    and connect the `limepost` domain. Every PR gets a preview deployment.
 
+## Hosting region
+
+`vercel.json` runs the server code in Mumbai (`bom1`), next to the Supabase database (`ap-south-1`).
+Keep them in the same region: every newsroom page makes several database calls, and each one would
+otherwise cross the world and back.
+
 ## Roadmap
 
 See the blueprint doc. - **M1** foundation: app shell, tokens, dark mode, tooling, CI, Supabase clients.
