@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { LogoMark } from "@/components/logo-mark";
 import { getCategory, topicColor } from "@/lib/categories";
-import { skipImageOptimizer } from "@/lib/images";
+import { mustHotlink, skipImageOptimizer } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -56,7 +56,7 @@ export function Cover({
           fill
           sizes={sizes}
           priority={priority}
-          unoptimized={skipImageOptimizer}
+          unoptimized={skipImageOptimizer || mustHotlink(src)}
           className="object-cover"
           style={{ objectPosition: focus }}
         />

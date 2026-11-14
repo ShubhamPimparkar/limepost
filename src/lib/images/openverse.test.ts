@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keywordQuery } from "@/lib/ai/image-query";
+import { keywordQuery } from "./keywords";
 import { coverScore, creditLine, licenseLabel } from "./openverse";
 
 describe("licenseLabel", () => {

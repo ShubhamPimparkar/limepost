@@ -8,7 +8,7 @@ import { PostMeta } from "@/components/posts/post-meta";
 import { TrendingList } from "@/components/posts/trending-list";
 import { categories, getCategory, topicColor } from "@/lib/categories";
 import { content } from "@/lib/content";
-import { skipImageOptimizer } from "@/lib/images";
+import { mustHotlink, skipImageOptimizer } from "@/lib/images";
 
 export const revalidate = 300;
 
@@ -41,7 +41,7 @@ export default async function HomePage() {
                   alt={featured.coverAlt ?? ""}
                   fill
                   priority
-                  unoptimized={skipImageOptimizer}
+                  unoptimized={skipImageOptimizer || mustHotlink(featured.coverImage)}
                   sizes="(min-width: 1280px) 820px, (min-width: 1024px) 65vw, 100vw"
                   className="-z-10 object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                   style={{ objectPosition: "50% 30%" }}

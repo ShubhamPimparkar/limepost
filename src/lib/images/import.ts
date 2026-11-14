@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { creditLine, type FreeImage } from "./openverse";
+import { trackUnsplashDownload } from "./unsplash";
 
 const MAX_DOWNLOAD = 25 * 1024 * 1024;
 const MAX_STORED = 5 * 1024 * 1024; // the post-images bucket limit
@@ -69,6 +70,21 @@ export async function importFreeImage(
   userId: string,
   img: FreeImage,
 ): Promise<ImportedCover> {
+  const credit = {
+    alt: img.title !== "Untitled" && img.title !== "Photo" ? img.title.slice(0, 200) : "",
+    credit: creditLine(img),
+    creditUrl: img.landingUrl,
+    licenseUrl: img.licenseUrl,
+  };
+
+  // Unsplash: shown straight from Unsplash's CDN (their API terms), with the use reported to them.
+  if (img.hotlink) {
+    if (!img.url.startsWith("https://images.unsplash.com/"))
+      throw new Error("That image's address isn't allowed.");
+    await trackUnsplashDownload(img.downloadLocation);
+    return { url: img.url, ...credit };
+  }
+
   const url = safeImageUrl(img.url);
   if (!url) throw new Error("That image's address isn't allowed.");
   const original = await download(url);
@@ -76,17 +92,11 @@ export async function importFreeImage(
   if (bytes.length > MAX_STORED) throw new Error("That image is over 5 MB even after resizing.");
 
   const ext = type.split("/")[1]!.replace("jpeg", "jpg");
-  const path = `${userId}/free-${img.id.slice(0, 8)}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  const path = `${userId}/free-${img.provider}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
   const { error } = await db.storage
     .from("post-images")
     .upload(path, bytes, { contentType: type, cacheControl: "31536000", upsert: false });
   if (error) throw new Error(`Upload failed: ${error.message}`);
 
-  return {
-    url: db.storage.from("post-images").getPublicUrl(path).data.publicUrl,
-    alt: img.title !== "Untitled" ? img.title.slice(0, 200) : "",
-    credit: creditLine(img),
-    creditUrl: img.landingUrl,
-    licenseUrl: img.licenseUrl,
-  };
+  return { url: db.storage.from("post-images").getPublicUrl(path).data.publicUrl, ...credit };
 }

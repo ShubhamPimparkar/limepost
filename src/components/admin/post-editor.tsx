@@ -22,6 +22,7 @@ import { topicColor, topicHex } from "@/lib/categories";
 import { formatDate } from "@/lib/format";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import type { ImageProvider } from "@/lib/images/openverse";
 import { AiPanel, type AppliedDraft } from "./ai-panel";
 import { ImageFinder } from "./image-finder";
 import { PanelHeader, paneSection } from "./panel";
@@ -30,6 +31,8 @@ import { LengthMeter, SearchPreview, SocialPreview } from "./search-preview";
 import { StatusBadge } from "./status-badge";
 
 type Props = {
+  /** Image libraries configured on the server, best first. */
+  imageProviders: ImageProvider[];
   role: Role;
   categories: { slug: string; name: string }[];
   post: EditablePost | null;
@@ -57,7 +60,7 @@ function toLocalInput(iso: string | null): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export function PostEditor({ role, categories, post, notice }: Props) {
+export function PostEditor({ role, categories, post, notice, imageProviders }: Props) {
   const [state, formAction, pending] = useActionState<SaveState, FormData>(savePost, null);
   const editor = isEditorRole(role);
   const status = post?.status ?? null;
@@ -675,6 +678,7 @@ export function PostEditor({ role, categories, post, notice }: Props) {
               />
             </div>
             <ImageFinder
+              providers={imageProviders}
               disabled={locked || pending}
               context={{ title, excerpt, topic: categoryName }}
               onPick={(c) => {

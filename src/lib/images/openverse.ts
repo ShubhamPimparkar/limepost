@@ -23,8 +23,12 @@ export const IMAGE_SOURCES = [
 
 const USER_AGENT = "LimepostNewsroom/1.0 (+https://github.com/ShubhamPimparkar/limepost)";
 
+export type ImageProvider = "unsplash" | "pexels" | "openverse";
+
 export type FreeImage = {
+  /** "<provider>:<provider's id>", e.g. "pexels:123456". */
   id: string;
+  provider: ImageProvider;
   title: string;
   creator: string | null;
   creatorUrl: string | null;
@@ -40,6 +44,10 @@ export type FreeImage = {
   licenseUrl: string | null;
   /** True when the licence does not require a credit (CC0 / public domain). */
   creditOptional: boolean;
+  /** Unsplash only: the image must be shown from Unsplash's own URL (their API terms). */
+  hotlink?: boolean;
+  /** Unsplash only: pinged when the photo is used, so the photographer gets the download count. */
+  downloadLocation?: string | null;
 };
 
 type Raw = {
@@ -77,7 +85,8 @@ function toImage(r: Raw): FreeImage | null {
   // Belt and braces: never NonCommercial or NoDerivatives, whatever the API returns.
   if (l.includes("nc") || l.includes("nd")) return null;
   return {
-    id: r.id,
+    id: `openverse:${r.id}`,
+    provider: "openverse",
     title: (r.title ?? "").trim() || "Untitled",
     creator: r.creator?.trim() || null,
     creatorUrl: https(r.creator_url),
@@ -140,14 +149,23 @@ export async function searchFreeImages(query: string, page = 1): Promise<FreeIma
 }
 
 /** One image, re-read from Openverse so a browser can't hand us a different URL or licence. */
-export async function getFreeImage(id: string): Promise<FreeImage | null> {
+export async function getFreeImage(rawId: string): Promise<FreeImage | null> {
+  const id = rawId.replace(/^openverse:/, "");
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const data = (await api(`${API}${id}/`)) as Raw;
   return toImage(data);
 }
 
-/** "Photo: "Airport" by Jane Doe, CC BY-SA 2.0" */
-export function creditLine(img: Pick<FreeImage, "title" | "creator" | "licenseLabel" | "source">) {
+/** "Photo: “Airport” by Jane Doe, CC BY-SA 2.0" — or "Photo by Jane Doe on Pexels". */
+export function creditLine(
+  img: Pick<FreeImage, "title" | "creator" | "licenseLabel" | "source"> & {
+    provider?: ImageProvider;
+  },
+) {
+  if (img.provider === "pexels" || img.provider === "unsplash") {
+    const site = img.provider === "pexels" ? "Pexels" : "Unsplash";
+    return `Photo by ${img.creator ?? "unknown"} on ${site}`.slice(0, 300);
+  }
   const who = img.creator ? ` by ${img.creator}` : "";
   const title =
     img.title !== "Untitled" ? `“${img.title.slice(0, 80)}”` : `Image via ${img.source}`;

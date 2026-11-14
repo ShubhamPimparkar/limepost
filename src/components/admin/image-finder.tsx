@@ -2,14 +2,10 @@
 
 import { ExternalLink, Search, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
-import {
-  autoCover,
-  findFreeImages,
-  importCover,
-  suggestImageQueries,
-} from "@/app/admin/images/actions";
+import { autoCover, findFreeImages, importCover } from "@/app/admin/images/actions";
 import type { ImportedCover } from "@/lib/images/import";
-import type { FreeImage } from "@/lib/images/openverse";
+import type { FreeImage, ImageProvider } from "@/lib/images/openverse";
+import { keywordQuery } from "@/lib/images/keywords";
 import { cn } from "@/lib/utils";
 
 type Context = { title: string; excerpt: string; topic: string };
@@ -21,18 +17,35 @@ const small =
  * Finds free, reusable images (Openverse: Wikimedia Commons, WordPress Photos, Flickr CC, NASA…)
  * for the story, and imports the chosen one into our storage with its credit line.
  */
+const LABELS: Record<ImageProvider, string> = {
+  unsplash: "Unsplash",
+  pexels: "Pexels",
+  openverse: "Openverse",
+};
+
+const NOTES: Record<ImageProvider, string> = {
+  unsplash:
+    "Unsplash License: free for commercial use. Shown from Unsplash with a credit to the photographer, as their terms require.",
+  pexels: "Pexels License: free for commercial use. The photographer is credited under the cover.",
+  openverse:
+    "Creative Commons and public-domain images (Flickr, Wikimedia Commons, WordPress Photos…). Only licences that allow commercial use; the credit line is added for you.",
+};
+
 export function ImageFinder({
   context,
+  providers,
   disabled,
   onPick,
 }: {
   context: Context;
+  /** Libraries set up on the server, best first. */
+  providers: ImageProvider[];
   disabled?: boolean;
   onPick: (cover: ImportedCover) => void;
 }) {
+  const [provider, setProvider] = useState<ImageProvider>(providers[0] ?? "openverse");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [images, setImages] = useState<FreeImage[] | null>(null);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<FreeImage | null>(null);
@@ -53,7 +66,7 @@ export function ImageFinder({
     start(async () => {
       setError(null);
       setQuery(q);
-      const res = await findFreeImages(q, nextPage);
+      const res = await findFreeImages(provider, q, nextPage);
       if (!res.ok) {
         setError(res.message);
         return;
@@ -64,17 +77,11 @@ export function ImageFinder({
       if (nextPage === 1 && res.images.length === 0) setError("Nothing found. Try simpler words.");
     });
 
+  // Opening fills the box with the headline's key words (instant, no AI); nothing is searched until
+  // you press Search or Enter.
   const openFinder = () => {
     setOpen(true);
-    if (images) return;
-    start(async () => {
-      setStatus("Thinking of search terms…");
-      const { queries } = await suggestImageQueries(context);
-      setStatus(null);
-      setSuggestions(queries);
-      const first = queries[0];
-      if (first) search(first);
-    });
+    setQuery((current) => current || keywordQuery(context.title));
   };
 
   const use = (img: FreeImage) =>
@@ -164,6 +171,33 @@ export function ImageFinder({
 
             <div className="border-border flex flex-col gap-3 border-b px-5 py-3">
               {/* Not a <form>: the dialog sits inside the post editor's form. Enter searches. */}
+              {providers.length > 1 ? (
+                <div role="tablist" aria-label="Image library" className="flex flex-wrap gap-1.5">
+                  {providers.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      role="tab"
+                      aria-selected={p === provider}
+                      onClick={() => {
+                        if (p === provider) return;
+                        setProvider(p);
+                        setImages(null);
+                        setSelected(null);
+                        setError(null);
+                      }}
+                      className={cn(
+                        "h-9 rounded-full px-4 text-sm font-semibold",
+                        p === provider
+                          ? "bg-foreground text-background"
+                          : "border-border hover:bg-surface-2 border",
+                      )}
+                    >
+                      {LABELS[p]}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
               <div role="search" className="flex gap-2">
                 <label htmlFor="image-search" className="sr-only">
                   Search free images
@@ -191,26 +225,6 @@ export function ImageFinder({
                   Search
                 </button>
               </div>
-              {suggestions.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-muted text-xs">Suggested:</span>
-                  {suggestions.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => search(s)}
-                      className={cn(
-                        "h-8 rounded-full px-3 text-xs font-medium",
-                        s === query
-                          ? "bg-foreground text-background"
-                          : "bg-surface-2 hover:bg-border",
-                      )}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
               {message}
             </div>
 
@@ -261,7 +275,9 @@ export function ImageFinder({
                   </>
                 ) : (
                   <p className="text-muted py-16 text-center text-sm">
-                    {pending ? "Searching…" : "Search for a scene, place or object."}
+                    {pending
+                      ? "Working…"
+                      : "Type a scene, place or object (e.g. airport terminal), then press Search."}
                   </p>
                 )}
               </div>
@@ -319,9 +335,8 @@ export function ImageFinder({
                   </p>
                 )}
                 <p className="text-muted mt-2 text-[11px] leading-relaxed">
-                  Free-to-reuse images from Openverse. Only licences that allow commercial use; the
-                  credit line is added for you. Check the original before publishing, especially
-                  photos of people.
+                  {NOTES[provider]} Check the original before publishing, especially photos of
+                  people.
                 </p>
               </aside>
             </div>

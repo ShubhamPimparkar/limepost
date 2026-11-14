@@ -105,7 +105,18 @@ Set `GEMINI_API_KEY` in `.env.local` (free key from Google AI Studio). Then:
 - Limits: `AI_DAILY_LIMIT` drafts per person per day (default 25, resets at midnight IST), logged in
   `ai_generations`. Free-tier prompts may be used by Google to improve its models — don't send private data.
 
-### Free cover images (Openverse)
+### Free cover images (Unsplash, Pexels, Openverse)
+
+- The image finder has a tab per library: **Unsplash** and **Pexels** (when `UNSPLASH_ACCESS_KEY` /
+  `PEXELS_API_KEY` are set; both free) and **Openverse** (no key). "Pick one for me" tries them in that
+  order.
+- **Unsplash** photos are shown straight from Unsplash's CDN (their API terms forbid re-hosting) and each
+  use is reported to Unsplash; credit reads "Photo by … on Unsplash". Demo keys allow 50 searches an
+  hour; apply for production in the Unsplash dashboard for 1,000.
+- **Pexels** photos are copied into our storage like Openverse ones; credit reads "Photo by … on
+  Pexels". 200 searches an hour, 20,000 a month.
+
+#### Openverse
 
 - **Editor → Cover image → Find free image** searches [Openverse](https://openverse.org) (Wikimedia
   Commons, the WordPress Photo Directory, Flickr Creative Commons, NASA, StockSnap…) using search terms

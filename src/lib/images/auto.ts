@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { imageQueries } from "@/lib/ai/image-query";
 import { importFreeImage, type ImportedCover } from "./import";
-import { searchFreeImages } from "./openverse";
+import { imageProviders, searchImages } from "./providers";
 
 /**
  * Finds a free image for a story and copies it into storage: AI (or keyword) search terms, the
@@ -13,10 +13,13 @@ export async function pickCover(
   context: { title: string; excerpt?: string; topic?: string },
 ): Promise<ImportedCover | null> {
   const { queries } = await imageQueries(context);
-  for (const q of queries) {
-    const images = await searchFreeImages(q).catch(() => []);
-    const best = images[0];
-    if (best) return importFreeImage(db, userId, best);
+  // Best library first (Unsplash, Pexels when set up, then Openverse), first query that finds anything.
+  for (const provider of imageProviders()) {
+    for (const q of queries) {
+      const images = await searchImages(provider, q).catch(() => []);
+      const best = images[0];
+      if (best) return importFreeImage(db, userId, best);
+    }
   }
   return null;
 }

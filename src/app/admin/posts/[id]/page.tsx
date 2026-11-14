@@ -1,6 +1,7 @@
 import { PostEditor } from "@/components/admin/post-editor";
 import { getEditablePost, requireStaff } from "@/lib/admin/queries";
 import { categories } from "@/lib/categories";
+import { imageProviders } from "@/lib/images/providers";
 
 export const metadata = { title: "Edit post" };
 
@@ -19,6 +20,7 @@ export default async function EditPostPage({ params, searchParams }: Props) {
       key={post.id}
       role={viewer.profile.role}
       categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+      imageProviders={imageProviders()}
       post={post}
       notice={
         sp.created === "ai"

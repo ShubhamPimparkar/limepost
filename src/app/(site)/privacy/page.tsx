@@ -75,9 +75,10 @@ export default function PrivacyPage() {
           . Where the law requires it, we ask for your consent first.
         </li>
         <li>
-          <strong>Embedded media</strong>: YouTube videos use privacy-enhanced mode and set no
-          cookies until you press play. Embedded X or Instagram posts load content from those
-          services.
+          <strong>Embedded media</strong>: Some story photos load from Unsplash&apos;s servers,
+          which see your browser&apos;s request like any website would. YouTube videos use
+          privacy-enhanced mode and set no cookies until you press play. Embedded X or Instagram
+          posts load content from those services.
         </li>
       </ul>
 
