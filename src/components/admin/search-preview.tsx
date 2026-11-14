@@ -18,7 +18,7 @@ export function SearchPreview({ siteName, host, path, title, description, date }
           aria-hidden
           className="grid size-7 shrink-0 place-items-center rounded-full bg-[#f1f3f4] dark:bg-[#303134]"
         >
-          <span className="size-3 rounded-[3px] bg-[#c8f135]" />
+          <span className="size-3 rounded-[3px] bg-[#ffe14d]" />
         </span>
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate text-sm text-[#202124] dark:text-[#dadce0]">{siteName}</span>
@@ -113,7 +113,7 @@ export function SocialPreview({
         ) : (
           <>
             <span className="flex items-center gap-1.5 text-[clamp(10px,1.6vw,14px)] font-bold">
-              <span className="size-2.5 rounded-[3px] bg-[#c8f135]" /> Limepost
+              <span className="size-2.5 rounded-[3px] bg-[#ffe14d]" /> Limepost
             </span>
             <span className="flex flex-col gap-2">
               <span

@@ -11,7 +11,7 @@ export default function Image() {
     <OgCard
       eyebrow="News · Tech · Sports · Movies & more"
       title={`${siteConfig.tagline}.`}
-      color="#c8f135"
+      color="#ffe14d"
     />,
     size,
   );

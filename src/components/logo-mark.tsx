@@ -7,7 +7,6 @@ import type { CSSProperties } from "react";
  */
 export const BRAND = {
   lemon: "#FFE14D",
-  lime: "#C8F135",
   ink: "#0B0C10",
   leaf: "#2BD98A",
   leafDark: "#1E9E5F",

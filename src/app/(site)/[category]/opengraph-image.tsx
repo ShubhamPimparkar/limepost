@@ -14,7 +14,7 @@ export default async function Image({ params }: { params: Promise<{ category: st
     <OgCard
       eyebrow={category?.name ?? siteConfig.name}
       title={category?.description ?? siteConfig.tagline}
-      color={topicHex[slug] ?? "#c8f135"}
+      color={topicHex[slug] ?? "#ffe14d"}
     />,
     size,
   );

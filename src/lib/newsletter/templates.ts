@@ -15,7 +15,7 @@ const font =
   "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
 
 function button(href: string, label: string) {
-  return `<a href="${esc(href)}" style="display:inline-block;background:#C8F135;color:#0B0C10;${font}font-weight:700;font-size:16px;text-decoration:none;padding:14px 26px;border-radius:999px">${esc(label)}</a>`;
+  return `<a href="${esc(href)}" style="display:inline-block;background:#FFE14D;color:#0B0C10;${font}font-weight:700;font-size:16px;text-decoration:none;padding:14px 26px;border-radius:999px">${esc(label)}</a>`;
 }
 
 function layout({ preheader, body, footer }: { preheader: string; body: string; footer: string }) {
@@ -40,7 +40,7 @@ export function confirmEmail(confirmUrl: string) {
   const body = `<h1 style="margin:0 0 12px;font-size:26px;line-height:1.2">Confirm your subscription</h1>
 <p style="margin:0 0 24px">Tap the button to start getting the ${esc(siteConfig.name)} newsletter. If you didn't ask for this, ignore this email and nothing will happen.</p>
 <p style="margin:0 0 24px">${button(confirmUrl, "Yes, subscribe me")}</p>
-<p style="margin:0;color:#6B7080;font-size:13px">Or paste this link into your browser:<br><a href="${esc(confirmUrl)}" style="color:#4A6B00;word-break:break-all">${esc(confirmUrl)}</a></p>`;
+<p style="margin:0;color:#6B7080;font-size:13px">Or paste this link into your browser:<br><a href="${esc(confirmUrl)}" style="color:#7A5C00;word-break:break-all">${esc(confirmUrl)}</a></p>`;
   return {
     subject: `Confirm your ${siteConfig.name} subscription`,
     html: layout({
@@ -100,7 +100,7 @@ export function digestEmail(opts: {
   const leadHtml = lead
     ? `<a href="${esc(utm(postPath(lead)))}" style="text-decoration:none;color:#1A1C22;display:block;margin:0 0 8px">
 ${lead.coverImage ? `<img src="${esc(lead.coverImage.startsWith("http") ? lead.coverImage : absoluteUrl(lead.coverImage))}" alt="${esc(lead.coverAlt ?? "")}" width="544" style="display:block;width:100%;max-width:544px;height:auto;border-radius:12px;margin:0 0 14px">` : ""}
-<span style="color:${topicHex[lead.categorySlug] ?? "#4A6B00"};font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">${esc(getCategory(lead.categorySlug)?.name ?? "")}</span>
+<span style="color:${topicHex[lead.categorySlug] ?? "#7A5C00"};font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">${esc(getCategory(lead.categorySlug)?.name ?? "")}</span>
 <span style="display:block;font-size:24px;line-height:1.2;font-weight:800;margin:6px 0 8px">${esc(lead.title)}</span>
 <span style="display:block;color:#4B5060">${esc(lead.excerpt)}</span></a>`
     : "";
@@ -109,7 +109,7 @@ ${lead.coverImage ? `<img src="${esc(lead.coverImage.startsWith("http") ? lead.c
     .map(
       (p) => `<tr><td style="padding:16px 0;border-top:1px solid #E6E7E1">
 <a href="${esc(utm(postPath(p)))}" style="text-decoration:none;color:#1A1C22">
-<span style="color:${topicHex[p.categorySlug] ?? "#4A6B00"};font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">${esc(getCategory(p.categorySlug)?.name ?? "")}</span>
+<span style="color:${topicHex[p.categorySlug] ?? "#7A5C00"};font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">${esc(getCategory(p.categorySlug)?.name ?? "")}</span>
 <span style="display:block;font-size:18px;line-height:1.3;font-weight:700;margin-top:4px">${esc(p.title)}</span>
 <span style="display:block;color:#6B7080;font-size:14px;margin-top:4px">${p.readingTime} min read</span></a></td></tr>`,
     )

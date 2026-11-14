@@ -19,7 +19,7 @@ export default async function Image({
 
   if (!post) {
     return new ImageResponse(
-      <OgCard eyebrow={siteConfig.name} title={siteConfig.tagline} color="#c8f135" />,
+      <OgCard eyebrow={siteConfig.name} title={siteConfig.tagline} color="#ffe14d" />,
       size,
     );
   }
@@ -28,7 +28,7 @@ export default async function Image({
     <OgCard
       eyebrow={getCategory(post.categorySlug)?.name ?? post.categorySlug}
       title={post.title}
-      color={topicHex[post.categorySlug] ?? "#c8f135"}
+      color={topicHex[post.categorySlug] ?? "#ffe14d"}
       footer={`${post.author.displayName} · ${formatDate(post.publishedAt)} · ${post.readingTime} min read`}
     />,
     size,

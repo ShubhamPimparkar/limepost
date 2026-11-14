@@ -354,7 +354,7 @@ export function PostEditor({ role, categories, post, notice }: Props) {
                     title={title || "Your headline"}
                     description={shownDescription}
                     topic={categoryName}
-                    topicHex={topicHex[category] ?? "#c8f135"}
+                    topicHex={topicHex[category] ?? "#ffe14d"}
                   />
                   <p className="text-muted text-xs leading-relaxed">
                     The share image is generated automatically from the headline and topic colour.

@@ -12,9 +12,9 @@
   --border-strong: #c9ccd4;
   --foreground: #0b0c10;
   --muted: #5a6070;
-  --accent: #c8f135; /* lime — fills only (buttons, logo mark) */
+  --accent: #ffe14d; /* lemon — fills only (buttons, logo mark) */
   --accent-foreground: #0b0c10;
-  --accent-ink: #4a6b00; /* lime as readable text on light grounds */
+  --accent-ink: #7a5c00; /* lemon as readable text on light grounds (6:1) */
 
   /* Topic colours, darkened so text passes 4.5:1 on light */
   --topic-news: #d0372c;
@@ -36,9 +36,9 @@
   --border-strong: #3a3f4d;
   --foreground: #f4f5f7;
   --muted: #a6acba;
-  --accent: #c8f135;
+  --accent: #ffe14d;
   --accent-foreground: #0b0c10;
-  --accent-ink: #c8f135;
+  --accent-ink: #ffe14d;
 
   --topic-news: #ff5b4f;
   --topic-tech: #4d9fff;
