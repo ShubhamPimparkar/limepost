@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { slugify } from "@/lib/admin/text";
 import { describeReport, draftFromBrief, draftFromNews, type AiDraft } from "@/lib/ai/drafts";
+import { fetchArticleText } from "@/lib/news/article-text";
 import { isAiConfigured } from "@/lib/ai/gemini";
 import { aiUsedToday, dailyAiLimit, logAiUse } from "@/lib/ai/usage";
 import { isStaffRole } from "@/lib/auth/roles";
@@ -57,12 +58,14 @@ export async function promoteWithAi(formData: FormData) {
 
   let draft: AiDraft;
   try {
+    const article = await fetchArticleText(item.url);
     draft = await draftFromNews({
       title: item.title,
       summary: item.summary,
       sourceName: item.news_sources.name,
       topic: getCategory(item.categories.slug)?.name ?? item.categories.slug,
       url: item.url,
+      sourceText: article?.text,
     });
   } catch (err) {
     redirect(`/admin/inbox?error=ai&detail=${encodeURIComponent(errorText(err).slice(0, 200))}`);
@@ -236,6 +239,7 @@ export async function generateDraft(
 
   try {
     const topic = getCategory(v.topic)?.name ?? "News";
+    const article = v.mode === "source" && v.sourceUrl ? await fetchArticleText(v.sourceUrl) : null;
     const draft =
       v.mode === "source" && v.sourceUrl
         ? await draftFromNews({
@@ -244,6 +248,7 @@ export async function generateDraft(
             sourceName: v.sourceName || "the source",
             topic,
             url: v.sourceUrl,
+            sourceText: article?.text,
           })
         : await draftFromBrief({ brief: v.brief, topic, currentTitle: v.title || undefined });
     await logAiUse(supabase, {
@@ -256,6 +261,11 @@ export async function generateDraft(
       ok: true,
       message: [
         `Draft ready (${draft.model})`,
+        v.mode === "source"
+          ? article
+            ? "Facts taken from the full source article"
+            : "Source article couldn't be read, so this uses the summary only"
+          : "",
         describeReport(draft.report),
         "Review every fact and link before publishing.",
       ]
