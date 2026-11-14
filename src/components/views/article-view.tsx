@@ -12,7 +12,7 @@ import { renderEmbeds } from "@/lib/embeds";
 import { EmbedLoader } from "@/components/posts/embed-loader";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { adSlot, showAdPlaceholders } from "@/lib/ads";
-import { Comments } from "@/components/comments/comments";
+import { LazyComments } from "@/components/comments/lazy-comments";
 import { ReadTracker } from "@/components/posts/read-tracker";
 import { SaveButton } from "@/components/posts/save-button";
 import { formatDate, formatReads } from "@/lib/format";
@@ -220,7 +220,7 @@ export function ArticleView({
           {live ? (
             <>
               <ReadTracker postId={post.id} />
-              <Comments postId={post.id} path={path} />
+              <LazyComments postId={post.id} path={path} />
             </>
           ) : null}
         </article>

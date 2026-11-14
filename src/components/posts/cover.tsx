@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { topicColor } from "@/lib/categories";
+import { LogoMark } from "@/components/logo-mark";
+import { getCategory, topicColor } from "@/lib/categories";
 import { skipImageOptimizer } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +15,7 @@ type Props = {
   focus?: string;
 };
 
-/** Post cover image, or a topic-tinted block when a post has no image yet. */
+/** Post cover image, or a branded topic cover (lemon mark + topic name) when a post has none. */
 export function Cover({
   src,
   alt,
@@ -26,11 +27,28 @@ export function Cover({
 }: Props) {
   return (
     <div
-      className={cn("relative overflow-hidden rounded-[var(--radius-card)]", className)}
+      className={cn("@container relative overflow-hidden rounded-[var(--radius-card)]", className)}
       style={{
         backgroundColor: `color-mix(in srgb, ${topicColor(categorySlug)} 18%, transparent)`,
       }}
     >
+      {src ? null : (
+        <div
+          aria-hidden
+          className="absolute inset-0 flex items-center justify-center gap-[3cqw]"
+          style={{
+            backgroundImage: `radial-gradient(circle at 85% 15%, color-mix(in srgb, ${topicColor(categorySlug)} 35%, transparent), transparent 60%)`,
+          }}
+        >
+          <LogoMark variant="color" className="h-auto w-[18cqw] shrink-0" />
+          <span
+            className="font-display leading-none font-bold tracking-tight"
+            style={{ color: topicColor(categorySlug), fontSize: "8cqw" }}
+          >
+            {getCategory(categorySlug)?.name ?? "Limepost"}
+          </span>
+        </div>
+      )}
       {src ? (
         <Image
           src={src}

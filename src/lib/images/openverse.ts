@@ -6,6 +6,21 @@
  */
 
 const API = "https://api.openverse.org/v1/images/";
+/**
+ * News-friendly libraries only. Openverse also indexes nature observations, museum archives, 3D
+ * models and silhouettes, which crowd out usable photos for a news cover.
+ */
+export const IMAGE_SOURCES = [
+  "flickr",
+  "wikimedia",
+  "wordpress",
+  "stocksnap",
+  "rawpixel",
+  "nasa",
+  "spacex",
+  "nappy",
+] as const;
+
 const USER_AGENT = "LimepostNewsroom/1.0 (+https://github.com/ShubhamPimparkar/limepost)";
 
 export type FreeImage = {
@@ -112,6 +127,7 @@ export async function searchFreeImages(query: string, page = 1): Promise<FreeIma
     q,
     license_type: "commercial,modification",
     mature: "false",
+    source: IMAGE_SOURCES.join(","),
     page_size: "20",
     page: String(Math.max(1, Math.min(page, 10))),
   });

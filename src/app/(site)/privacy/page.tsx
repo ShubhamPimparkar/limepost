@@ -41,7 +41,8 @@ export default function PrivacyPage() {
         <li>
           <strong>Visit statistics</strong>: we use Vercel Web Analytics to count page views, which
           pages are popular, referring sites, and country, browser and device type. It uses no
-          cookies and doesn&apos;t identify you or follow you across sites.
+          cookies and doesn&apos;t identify you or follow you across sites. Vercel Speed Insights
+          measures how fast pages load for visitors, with the same protections.
         </li>
         <li>
           <strong>Technical data</strong>: our hosting providers keep standard server logs (such as

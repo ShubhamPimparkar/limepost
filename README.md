@@ -115,6 +115,8 @@ Set `GEMINI_API_KEY` in `.env.local` (free key from Google AI Studio). Then:
   links to the original and its licence, shown under the cover. You can edit the credit for your own
   or press-kit images.
 - **Draft with AI** from the news inbox adds a free cover the same way (best effort).
+- Searches only news-friendly libraries (`IMAGE_SOURCES` in `src/lib/images/openverse.ts`): Flickr,
+  Wikimedia Commons, WordPress Photos, StockSnap, Rawpixel, NASA, SpaceX and Nappy.
 - Always check the original before publishing, especially photos of real people.
 - No key needed (anonymous limit: about 20 searches a minute, 200 a day).
 
@@ -230,9 +232,9 @@ Fonts: Space Grotesk (display), Inter (UI), Source Serif 4 (article body).
 
 ## Analytics
 
-Vercel Web Analytics (`src/components/analytics.tsx`): cookieless page views, top pages, referrers,
+Vercel Web Analytics and Speed Insights (`src/components/analytics.tsx`): cookieless page views, top pages, referrers,
 countries and devices. Newsroom, account, sign-in and newsletter-link pages are never sent, and query
-strings are stripped. Turn it on once in Vercel → project → **Analytics → Enable**; data appears after
+strings are stripped. Turn both on once in Vercel → project → **Analytics → Enable** and **Speed Insights → Enable**; data appears after
 the next deploy. Nothing is sent in local development.
 
 ## Hosting region

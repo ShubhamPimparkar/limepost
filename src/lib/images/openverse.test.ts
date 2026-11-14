@@ -21,7 +21,12 @@ describe("coverScore", () => {
 describe("creditLine", () => {
   it("credits title, creator and licence", () => {
     expect(
-      creditLine({ title: "Airport", creator: "Jane", licenseLabel: "CC BY 2.0", source: "flickr" }),
+      creditLine({
+        title: "Airport",
+        creator: "Jane",
+        licenseLabel: "CC BY 2.0",
+        source: "flickr",
+      }),
     ).toBe("Photo: “Airport” by Jane, CC BY 2.0");
     expect(
       creditLine({ title: "Untitled", creator: null, licenseLabel: "CC0", source: "wordpress" }),
