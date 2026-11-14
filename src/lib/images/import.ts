@@ -1,3 +1,4 @@
+import { safeFetch } from "@/lib/net";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { creditLine, type FreeImage } from "./openverse";
 import { trackUnsplashDownload } from "./unsplash";
@@ -29,10 +30,9 @@ function safeImageUrl(raw: string): URL | null {
 }
 
 async function download(url: URL): Promise<{ bytes: Buffer; type: string }> {
-  const res = await fetch(url, {
+  const res = await safeFetch(url.toString(), {
     headers: { "User-Agent": "LimepostNewsroom/1.0", Accept: "image/*" },
     signal: AbortSignal.timeout(20_000),
-    redirect: "follow",
   });
   if (!res.ok) throw new Error(`The image couldn't be downloaded (${res.status}).`);
   const type = (res.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();

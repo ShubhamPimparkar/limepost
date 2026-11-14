@@ -47,6 +47,8 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   if (error) {
     if (error.code === "23505")
       return { ok: false, message: "That username is taken. Try another." };
+    const reserved = /^reserved_name: (.+)$/.exec(error.message);
+    if (reserved?.[1]) return { ok: false, message: reserved[1] };
     return { ok: false, message: "We couldn't save your profile. Please try again." };
   }
   revalidatePath("/account");

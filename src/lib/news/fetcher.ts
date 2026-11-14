@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { safeFetch } from "@/lib/net";
 import { siteConfig } from "@/lib/site";
 import { isAllowedFeedUrl, parseFeedXml, titleKey, type ParsedFeed } from "./parse";
 
@@ -52,9 +53,8 @@ export async function downloadFeed(
   if (cache?.etag) headers["If-None-Match"] = cache.etag;
   if (cache?.lastModified) headers["If-Modified-Since"] = cache.lastModified;
 
-  const res = await fetch(url, {
+  const res = await safeFetch(url, {
     headers,
-    redirect: "follow",
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
   });

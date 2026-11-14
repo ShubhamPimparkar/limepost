@@ -34,4 +34,4 @@ npm-debug.log*
 tsconfig.nonext.json
 
 # local test runner scratch
-.lp-run.mjs
+.lp-*.mjs

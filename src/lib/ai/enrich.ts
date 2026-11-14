@@ -1,3 +1,4 @@
+import { safeFetch } from "@/lib/net";
 import { embedPlaceholder, parseEmbedUrl, type Embed } from "@/lib/embeds";
 import { isAllowedFeedUrl } from "@/lib/news/parse";
 import { siteConfig } from "@/lib/site";
@@ -29,9 +30,8 @@ export type EnrichReport = {
 export async function urlExists(url: string): Promise<boolean> {
   if (!isAllowedFeedUrl(url)) return false;
   try {
-    const res = await fetch(url, {
+    const res = await safeFetch(url, {
       method: "GET",
-      redirect: "follow",
       headers: { "User-Agent": UA, Accept: "text/html,*/*;q=0.8" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",

@@ -8,6 +8,7 @@ import { PostCard } from "@/components/posts/post-card";
 import { getCategory } from "@/lib/categories";
 import type { Post, PostSummary } from "@/lib/content";
 import { addHeadingIds } from "@/lib/content/toc";
+import { sanitizePostHtml } from "@/lib/admin/sanitize";
 import { renderEmbeds } from "@/lib/embeds";
 import { EmbedLoader } from "@/components/posts/embed-loader";
 import { AdSlot } from "@/components/ads/ad-slot";
@@ -37,8 +38,10 @@ export function ArticleView({
   const sidebarAd = interactive && Boolean(adSlot("sidebar") || showAdPlaceholders);
   const path = `/${post.categorySlug}/${post.slug}`;
   const category = getCategory(post.categorySlug);
-  // HTML is sanitised on save (src/lib/admin/sanitize.ts); seed content is ours.
-  const withIds = addHeadingIds(post.contentHtml);
+  // Sanitised on save and again here, so HTML written straight to the database (bypassing the
+  // editor) can never run scripts on the site.
+  const withIds = addHeadingIds(sanitizePostHtml(post.contentHtml));
+  const sourceUrl = post.sourceUrl && /^https?:\/\//i.test(post.sourceUrl) ? post.sourceUrl : null;
   const { html, providers } = renderEmbeds(withIds.html);
   const { headings } = withIds;
   const updated = post.updatedAt !== post.publishedAt;
@@ -151,16 +154,16 @@ export function ArticleView({
             </p>
           ) : null}
 
-          {post.sourceUrl ? (
+          {sourceUrl ? (
             <p className="border-border bg-surface text-muted mt-10 rounded-[var(--radius-card)] border p-4 text-sm">
               Based on reporting by{" "}
               <a
-                href={post.sourceUrl}
+                href={sourceUrl}
                 target="_blank"
                 rel="nofollow noopener noreferrer"
                 className="text-foreground font-semibold underline underline-offset-2"
               >
-                {post.sourceName ?? new URL(post.sourceUrl).hostname}
+                {post.sourceName ?? new URL(sourceUrl).hostname}
               </a>
               .
             </p>
