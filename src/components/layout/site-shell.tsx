@@ -1,3 +1,4 @@
+import { HeadlineTicker } from "@/components/layout/headline-ticker";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { adClient } from "@/lib/ads";
@@ -17,6 +18,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <SiteHeader />
+      <HeadlineTicker />
       <main id="main" className="flex-1">
         {children}
       </main>

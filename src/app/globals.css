@@ -213,3 +213,50 @@
     margin-right: auto !important;
   }
 }
+
+/* ---------- Headline ticker ---------- */
+.ticker-viewport {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent
+  );
+}
+.ticker-track {
+  animation: ticker var(--ticker-duration, 60s) linear infinite;
+}
+.ticker-viewport:hover .ticker-track,
+.ticker-viewport:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+.ticker-dot {
+  animation: ticker-pulse 1.6s ease-in-out infinite;
+}
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes ticker-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+/* No motion: a plain swipeable row instead of an endless scroll. */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track,
+  .ticker-dot {
+    animation: none;
+  }
+  .ticker-viewport {
+    overflow-x: auto;
+  }
+  .ticker-copy {
+    display: none;
+  }
+}
