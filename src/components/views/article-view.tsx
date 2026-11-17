@@ -7,6 +7,7 @@ import { Cover } from "@/components/posts/cover";
 import { PostCard } from "@/components/posts/post-card";
 import { getCategory } from "@/lib/categories";
 import type { Post, PostSummary } from "@/lib/content";
+import { splitAfterParagraph } from "@/lib/content/split";
 import { addHeadingIds } from "@/lib/content/toc";
 import { sanitizePostHtml } from "@/lib/admin/sanitize";
 import { renderEmbeds } from "@/lib/embeds";
@@ -44,6 +45,10 @@ export function ArticleView({
   const sourceUrl = post.sourceUrl && /^https?:\/\//i.test(post.sourceUrl) ? post.sourceUrl : null;
   const { html, providers } = renderEmbeds(withIds.html);
   const { headings } = withIds;
+  // A mid-article ad after the third paragraph, on longer stories only.
+  const halves = interactive && adSlot("inArticle") ? splitAfterParagraph(html) : null;
+  const midPlaceholder = interactive && showAdPlaceholders ? splitAfterParagraph(html) : null;
+  const split = halves ?? midPlaceholder;
   const updated = post.updatedAt !== post.publishedAt;
 
   return (
@@ -143,7 +148,15 @@ export function ArticleView({
 
       <div className="mt-10 flex flex-wrap gap-16">
         <article className="max-w-[720px] min-w-0 flex-[999_1_560px]">
-          <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
+          {split ? (
+            <>
+              <div className="article-body" dangerouslySetInnerHTML={{ __html: split[0] }} />
+              <AdSlot placement="inArticle" className="my-8" />
+              <div className="article-body" dangerouslySetInnerHTML={{ __html: split[1] }} />
+            </>
+          ) : (
+            <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
+          )}
           {providers.length > 0 ? <EmbedLoader providers={providers} /> : null}
           {interactive ? <AdSlot placement="article" className="mt-10" /> : null}
 

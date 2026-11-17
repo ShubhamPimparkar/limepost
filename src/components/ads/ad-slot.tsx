@@ -1,4 +1,11 @@
-import { adClient, adSizes, adSlot, showAdPlaceholders, type AdPlacement } from "@/lib/ads";
+import {
+  adClient,
+  adFormats,
+  adSizes,
+  adSlot,
+  showAdPlaceholders,
+  type AdPlacement,
+} from "@/lib/ads";
 import { cn } from "@/lib/utils";
 import { AdUnit } from "./ad-unit";
 
@@ -22,7 +29,7 @@ export function AdSlot({ placement, className }: { placement: AdPlacement; class
     >
       <span className="text-muted text-[11px] tracking-widest uppercase">Advertisement</span>
       {slot ? (
-        <AdUnit client={adClient} slot={slot} />
+        <AdUnit client={adClient} slot={slot} {...adFormats[placement]} />
       ) : (
         <div className="border-border text-muted grid w-full flex-1 place-items-center rounded-xl border border-dashed text-xs">
           Ad slot · {placement} · {size.label}

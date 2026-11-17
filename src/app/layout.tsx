@@ -1,3 +1,4 @@
+import { adClient } from "@/lib/ads";
 import type { Metadata, Viewport } from "next";
 import { Inter, Source_Serif_4, Space_Grotesk } from "next/font/google";
 import { SiteAnalytics } from "@/components/analytics";
@@ -41,6 +42,8 @@ export const metadata: Metadata = {
     },
   },
   robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  // AdSense site verification (works alongside ads.txt and the ad script).
+  ...(adClient ? { other: { "google-adsense-account": adClient } } : {}),
 };
 
 export const viewport: Viewport = {
