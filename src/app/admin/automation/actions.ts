@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireStaff } from "@/lib/admin/queries";
 import { isEditorRole } from "@/lib/auth/roles";
 import { categories } from "@/lib/categories";
+import { fillMissingCovers, isAiCoverConfigured } from "@/lib/images/ai-cover";
 import { runAutoDesk } from "@/lib/news/auto/desk";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -87,4 +88,23 @@ export async function runDeskNow(): Promise<RunState> {
     ok: result.status === "drafted" || result.status === "published",
     message: result.message,
   };
+}
+
+/** Generates AI covers for recent auto drafts that don't have one yet. */
+export async function fillCoversNow(): Promise<RunState> {
+  const viewer = await requireStaff("/admin/automation");
+  if (!isEditorRole(viewer.profile.role)) return { ok: false, message: "Editors only." };
+  const db = createAdminClient();
+  if (!db) return { ok: false, message: "SUPABASE_SERVICE_ROLE_KEY is not set." };
+  if (!isAiCoverConfigured())
+    return { ok: false, message: "Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_AI_TOKEN first." };
+  const filled = await fillMissingCovers(db, { limit: 3, deadline: Date.now() + 240_000 });
+  revalidatePath("/admin", "layout");
+  return filled > 0
+    ? { ok: true, message: `Added ${filled} AI cover${filled === 1 ? "" : "s"}.` }
+    : {
+        ok: false,
+        message:
+          "No covers added: either every recent auto draft has one, or Cloudflare didn't answer in time (see the Vercel logs for [ai-cover]).",
+      };
 }

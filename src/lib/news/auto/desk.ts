@@ -259,16 +259,18 @@ async function writeStory(
   const withTimeout = <T>(p: Promise<T | null>, ms: number) =>
     Promise.race([p.catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
   let cover = null;
-  if (isAiCoverConfigured() && remaining() > 20_000) {
+  if (isAiCoverConfigured() && remaining() > 30_000) {
     cover = await withTimeout(
       generateAiCover(db, { idea: draft.coverIdea, title, topic }).catch((err) => {
         console.error("[auto-desk] AI cover failed", err);
         return null;
       }),
-      Math.min(40_000, remaining() - 10_000),
+      Math.min(65_000, remaining() - 15_000),
     );
   }
-  if (!cover && remaining() > 20_000) {
+  // With AI covers on, a story without one is retried later by fillMissingCovers rather than
+  // getting a photo now; otherwise fall back to a free photo.
+  if (!cover && !isAiCoverConfigured() && remaining() > 20_000) {
     // Imported photos go in their own storage folder (the service role writes them).
     cover = await withTimeout(
       pickCover(db, "auto-desk", { title, excerpt: draft.standfirst, topic }, { ai: false }),
@@ -296,6 +298,7 @@ async function writeStory(
     source_url: pick.url,
     source_name: pick.sourceName,
     auto_drafted: true,
+    cover_idea: draft.coverIdea ?? null,
     ...coverColumns(cover, title),
   });
   if (!created) {

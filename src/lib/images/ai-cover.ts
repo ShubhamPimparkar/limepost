@@ -33,6 +33,7 @@ export async function generateAiCover(
 ): Promise<ImportedCover | null> {
   if (!isAiCoverConfigured()) return null;
   const account = process.env.CLOUDFLARE_ACCOUNT_ID!;
+  const t0 = Date.now();
   const res = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/run/${MODEL}`,
     {
@@ -41,12 +42,19 @@ export async function generateAiCover(
         Authorization: `Bearer ${process.env.CLOUDFLARE_AI_TOKEN}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ prompt: coverPrompt(input), steps: 6 }),
-      signal: AbortSignal.timeout(options.timeoutMs ?? 30_000),
+      body: JSON.stringify({ prompt: coverPrompt(input), steps: 4 }),
+      signal: AbortSignal.timeout(options.timeoutMs ?? 60_000),
     },
   );
-  if (!res.ok) throw new Error(`AI cover failed (${res.status})`);
-  const data = (await res.json()) as { result?: { image?: string }; success?: boolean };
+  const data = (await res.json().catch(() => ({}))) as {
+    result?: { image?: string };
+    errors?: { message?: string }[];
+  };
+  console.info(`[ai-cover] Cloudflare answered ${res.status} in ${Date.now() - t0} ms`);
+  if (!res.ok)
+    throw new Error(
+      `AI cover failed (${res.status}): ${data.errors?.[0]?.message ?? "no details"}`,
+    );
   const b64 = data.result?.image;
   if (!b64) throw new Error("AI cover came back empty");
 
@@ -70,4 +78,57 @@ export async function generateAiCover(
     creditUrl: absoluteUrl("/about#ai"),
     licenseUrl: null,
   };
+}
+
+/**
+ * Gives recent auto-drafted stories that ended up without a cover an AI illustration. The scheduler
+ * calls it after each desk run, so a slow image service never leaves a story bare for long.
+ */
+export async function fillMissingCovers(
+  db: SupabaseClient,
+  options: { limit?: number; deadline?: number } = {},
+): Promise<number> {
+  if (!isAiCoverConfigured()) return 0;
+  const { data } = await db
+    .from("posts")
+    .select("id, title, cover_idea, categories!inner(name)")
+    .eq("auto_drafted", true)
+    .is("cover_image", null)
+    .in("status", ["in_review", "draft", "published", "scheduled"])
+    .gte("created_at", new Date(Date.now() - 3 * 86_400_000).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(options.limit ?? 2);
+  let filled = 0;
+  for (const p of (data ?? []) as unknown as {
+    id: string;
+    title: string;
+    cover_idea: string | null;
+    categories: { name: string };
+  }[]) {
+    const left = (options.deadline ?? Date.now() + 120_000) - Date.now();
+    if (left < 30_000) break;
+    try {
+      const cover = await generateAiCover(
+        db,
+        { idea: p.cover_idea ?? undefined, title: p.title, topic: p.categories.name },
+        { timeoutMs: Math.min(60_000, left - 10_000) },
+      );
+      if (!cover) continue;
+      await db
+        .from("posts")
+        .update({
+          cover_image: cover.url,
+          cover_alt: cover.alt,
+          cover_credit: cover.credit,
+          cover_credit_url: cover.creditUrl,
+          cover_license_url: cover.licenseUrl,
+        })
+        .eq("id", p.id)
+        .is("cover_image", null);
+      filled++;
+    } catch (err) {
+      console.error("[ai-cover] backfill failed", err);
+    }
+  }
+  return filled;
 }

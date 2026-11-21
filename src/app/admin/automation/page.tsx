@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { saveAutomation } from "./actions";
-import { RunNowForm } from "./run-form";
+import { FillCoversForm, RunNowForm } from "./run-form";
 import { requireStaff } from "@/lib/admin/queries";
 import { isEditorRole } from "@/lib/auth/roles";
 import { categories } from "@/lib/categories";
@@ -246,6 +246,7 @@ export default async function AutomationPage({ searchParams }: Props) {
           it goes (Review queue, or live in auto-publish). Counts towards today&apos;s limit.
         </p>
         <RunNowForm />
+        {aiCovers ? <FillCoversForm /> : null}
       </section>
 
       <section className={card}>
