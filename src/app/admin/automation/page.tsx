@@ -8,6 +8,7 @@ import { categories } from "@/lib/categories";
 import { formatRelative } from "@/lib/format";
 import { startOfTodayIst } from "@/lib/ai/usage";
 import { isAiConfigured } from "@/lib/ai/gemini";
+import { isAiCoverConfigured } from "@/lib/images/ai-cover";
 import { loadAutomationSettings } from "@/lib/news/auto/desk";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -88,6 +89,7 @@ export default async function AutomationPage({ searchParams }: Props) {
     !isAiConfigured() && "GEMINI_API_KEY",
     !process.env.CRON_SECRET && "CRON_SECRET",
   ].filter(Boolean);
+  const aiCovers = isAiCoverConfigured();
   const chosen = new Set(settings.categorySlugs);
   const rows = (activity ?? []) as unknown as Activity[];
 
@@ -107,6 +109,12 @@ export default async function AutomationPage({ searchParams }: Props) {
           Needs {setup.join(", ")} in the environment before it can run.
         </p>
       ) : null}
+      <p className="text-muted text-sm">
+        Covers:{" "}
+        {aiCovers
+          ? "AI illustrations (Cloudflare FLUX.1 schnell), with a free photo as backup."
+          : "free photos (Unsplash, Pexels, Openverse). Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_AI_TOKEN for AI illustrations."}
+      </p>
       {params.saved ? (
         <p role="status" className="text-accent-ink text-sm font-semibold">
           Settings saved.

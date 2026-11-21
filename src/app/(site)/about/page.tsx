@@ -41,6 +41,13 @@ export default function AboutPage() {
       </ul>
       <p>Every story is reviewed by an editor before it goes live.</p>
 
+      <h2 id="ai">AI illustrations</h2>
+      <p>
+        Some cover images are illustrations made with an AI image model, and their caption says
+        &ldquo;AI-generated&rdquo;. They are symbolic artwork, never pictures of real people or
+        events, and are not meant to be read as news photographs.
+      </p>
+
       <h2>Corrections</h2>
       <p>
         If we get something wrong, we fix it and update the story&apos;s date. To report an error,

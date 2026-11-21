@@ -37,6 +37,12 @@ export const AiDraftSchema = z.object({
     .transform((t) => t.filter(Boolean).slice(0, 6)),
   seoTitle: cut(70),
   metaDescription: cut(160),
+  /** A scene for an AI-illustrated cover (no people, text or logos); optional. */
+  coverIdea: z
+    .string()
+    .optional()
+    .catch(undefined)
+    .transform((v) => v?.trim().slice(0, 400) || undefined),
   /** Optional YouTube / X suggestions; anything malformed is simply ignored. */
   media: z
     .array(
@@ -170,8 +176,13 @@ Reply with a single JSON object and nothing else, in exactly this shape:
   "tags": ["3 to 5 short topic tags"],
   "seoTitle": "search title, 50–60 characters",
   "metaDescription": "search description, 140–155 characters",
-  "media": [{ "type": "youtube", "query": "…", "afterSection": 0 }]
-}`;
+  "media": [{ "type": "youtube", "query": "…", "afterSection": 0 }],
+  "coverIdea": "one sentence describing a symbolic scene for an illustrated cover"
+}
+
+coverIdea: describe objects, places and symbols that capture the story (for example "a judge's gavel
+resting on a desk beside crossed Indian and American flags"). Never describe real or identifiable
+people, faces, crowds, logos, brand names, team kits or any written words, signs or numbers.`;
 
 /** An original article built from a news item's facts, with the source credited by the site. */
 export async function draftFromNews(input: {

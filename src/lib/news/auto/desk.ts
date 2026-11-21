@@ -7,6 +7,7 @@ import { coverColumns, insertPostWithUniqueSlug, syncDraftTags } from "@/lib/ai/
 import { aiUsedToday, dailyAiLimit, logAiUse, startOfTodayIst } from "@/lib/ai/usage";
 import { getCategory } from "@/lib/categories";
 import { readingTime } from "@/lib/format";
+import { generateAiCover, isAiCoverConfigured } from "@/lib/images/ai-cover";
 import { pickCover } from "@/lib/images/auto";
 import { fetchArticleText } from "@/lib/news/article-text";
 import { rankCandidates, type Candidate } from "./pick";
@@ -252,23 +253,28 @@ async function writeStory(
     return { status: "failed", message: `Draft rejected: ${quality.reason}.`, newsItemId: pick.id };
   }
 
-  // A cover if there's time left; the editor can add one in review otherwise.
-  const remaining = BUDGET_MS - (Date.now() - started);
-  const cover =
-    remaining > 20_000
-      ? await Promise.race([
-          // Imported covers go in their own storage folder (the service role writes them).
-          pickCover(
-            db,
-            "auto-desk",
-            { title, excerpt: draft.standfirst, topic },
-            { ai: false },
-          ).catch(() => null),
-          new Promise<null>((resolve) =>
-            setTimeout(() => resolve(null), Math.min(30_000, remaining - 10_000)),
-          ),
-        ])
-      : null;
+  // Cover: an AI illustration first, then a free photo, if there's time left. The editor can
+  // always swap it during review.
+  const remaining = () => BUDGET_MS - (Date.now() - started);
+  const withTimeout = <T>(p: Promise<T | null>, ms: number) =>
+    Promise.race([p.catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+  let cover = null;
+  if (isAiCoverConfigured() && remaining() > 20_000) {
+    cover = await withTimeout(
+      generateAiCover(db, { idea: draft.coverIdea, title, topic }).catch((err) => {
+        console.error("[auto-desk] AI cover failed", err);
+        return null;
+      }),
+      Math.min(40_000, remaining() - 10_000),
+    );
+  }
+  if (!cover && remaining() > 20_000) {
+    // Imported photos go in their own storage folder (the service role writes them).
+    cover = await withTimeout(
+      pickCover(db, "auto-desk", { title, excerpt: draft.standfirst, topic }, { ai: false }),
+      Math.min(30_000, remaining() - 10_000),
+    );
+  }
 
   const publish = settings.mode === "publish";
   const nowIso = new Date().toISOString();
