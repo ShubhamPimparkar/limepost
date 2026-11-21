@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { slugify } from "@/lib/admin/text";
+import { coverColumns, insertPostWithUniqueSlug, syncDraftTags } from "@/lib/ai/save";
 import { describeReport, draftFromBrief, draftFromNews, type AiDraft } from "@/lib/ai/drafts";
 import { fetchArticleText } from "@/lib/news/article-text";
 import { isAiConfigured } from "@/lib/ai/gemini";
@@ -84,49 +84,24 @@ export async function promoteWithAi(formData: FormData) {
         new Promise<null>((resolve) => setTimeout(() => resolve(null), 25_000)),
       ])
     : null;
-  const base = slugify(title).slice(0, 80).replace(/-+$/, "") || "story";
-  let postId: string | null = null;
-  for (let attempt = 0; attempt < 6 && !postId; attempt++) {
-    const slug =
-      attempt === 0
-        ? base
-        : attempt < 5
-          ? `${base}-${attempt + 1}`
-          : `${base}-${crypto.randomUUID().slice(0, 6)}`;
-    const { data: created, error } = await supabase
-      .from("posts")
-      .insert({
-        title,
-        slug,
-        category_id: item.category_id,
-        author_id: me.id,
-        excerpt: draft.standfirst,
-        content_html: draft.html,
-        reading_time: readingTime(draft.html),
-        seo_title: draft.seoTitle || null,
-        seo_description: draft.metaDescription || null,
-        status: "draft",
-        source_type: "ai_assisted",
-        source_url: item.url,
-        source_name: item.news_sources.name,
-        ...(cover
-          ? {
-              cover_image: cover.url,
-              cover_alt: cover.alt || title,
-              cover_credit: cover.credit,
-              cover_credit_url: cover.creditUrl,
-              cover_license_url: cover.licenseUrl,
-            }
-          : {}),
-      })
-      .select("id")
-      .single();
-    if (!error) postId = (created as { id: string }).id;
-    else if (error.code !== "23505") redirect("/admin/inbox?error=promote");
-  }
-  if (!postId) redirect("/admin/inbox?error=promote");
+  const created = await insertPostWithUniqueSlug(supabase, title, {
+    category_id: item.category_id,
+    author_id: me.id,
+    excerpt: draft.standfirst,
+    content_html: draft.html,
+    reading_time: readingTime(draft.html),
+    seo_title: draft.seoTitle || null,
+    seo_description: draft.metaDescription || null,
+    status: "draft",
+    source_type: "ai_assisted",
+    source_url: item.url,
+    source_name: item.news_sources.name,
+    ...coverColumns(cover, title),
+  });
+  if (!created) redirect("/admin/inbox?error=promote");
+  const postId = created.id;
 
-  await syncDraftTags(postId, draft.tags);
+  await syncDraftTags(supabase, postId, draft.tags);
   await Promise.all([
     supabase
       .from("news_items")
@@ -149,31 +124,6 @@ export async function promoteWithAi(formData: FormData) {
   redirect(
     `/admin/posts/${postId}?created=ai&report=${encodeURIComponent(describeReport(draft.report))}`,
   );
-}
-
-async function syncDraftTags(postId: string, names: string[]) {
-  if (names.length === 0) return;
-  const supabase = await createClient();
-  const wanted = names.map((name) => ({ name, slug: slugify(name) })).filter((t) => t.slug);
-  const { data: found } = await supabase
-    .from("tags")
-    .select("slug")
-    .in(
-      "slug",
-      wanted.map((t) => t.slug),
-    );
-  const have = new Set(((found ?? []) as { slug: string }[]).map((t) => t.slug));
-  const missing = wanted.filter((t) => !have.has(t.slug));
-  if (missing.length) await supabase.from("tags").insert(missing);
-  const { data: rows } = await supabase
-    .from("tags")
-    .select("id")
-    .in(
-      "slug",
-      wanted.map((t) => t.slug),
-    );
-  const links = ((rows ?? []) as { id: string }[]).map((t) => ({ post_id: postId, tag_id: t.id }));
-  if (links.length) await supabase.from("post_tags").insert(links);
 }
 
 // ---------- Editor: AI assistant panel ----------

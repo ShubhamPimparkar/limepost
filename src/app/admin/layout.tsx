@@ -43,6 +43,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ...(editor ? [{ href: "/admin/review", label: "Review queue", badge: counts?.in_review }] : []),
     ...(editor ? [{ href: "/admin/comments", label: "Comments", badge: heldComments }] : []),
     { href: "/admin/inbox", label: "News inbox", badge: news.total },
+    ...(editor ? [{ href: "/admin/automation", label: "Automation" }] : []),
     ...(editor ? [{ href: "/admin/newsletter", label: "Newsletter" }] : []),
     ...(editor ? [{ href: "/admin/sources", label: "Sources" }] : []),
     ...(isAdminRole(role) ? [{ href: "/admin/users", label: "Users & roles" }] : []),
