@@ -34,6 +34,6 @@ jobs:
           if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then
             exit 0
           fi
-          curl --fail --silent --show-error --max-time 150 \
+          curl --fail --silent --show-error --max-time 310 \
             -H "Authorization: Bearer $CRON_SECRET" \
             "$SITE_URL/api/cron/auto-draft"

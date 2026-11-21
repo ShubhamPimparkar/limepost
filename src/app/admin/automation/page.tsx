@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Automation" };
 // "Write one story now" runs the whole desk inside this page's server action.
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 type Props = { searchParams: Promise<{ saved?: string; error?: string }> };
 

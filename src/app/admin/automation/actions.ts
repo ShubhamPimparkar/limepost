@@ -72,7 +72,16 @@ export async function runDeskNow(): Promise<RunState> {
   if (!isEditorRole(viewer.profile.role)) return { ok: false, message: "Editors only." };
   const db = createAdminClient();
   if (!db) return { ok: false, message: "SUPABASE_SERVICE_ROLE_KEY is not set." };
-  const result = await runAutoDesk(db, { force: true });
+  let result;
+  try {
+    result = await runAutoDesk(db, { force: true });
+  } catch (err) {
+    console.error("[auto-desk] run now failed", err);
+    return {
+      ok: false,
+      message: `The run failed: ${err instanceof Error ? err.message.slice(0, 200) : "unknown error"}`,
+    };
+  }
   revalidatePath("/admin/automation");
   return {
     ok: result.status === "drafted" || result.status === "published",

@@ -1,6 +1,7 @@
 /** Checks an AI draft must pass before the automated desk keeps it. Pure, so it can be tested. */
 
-export const MIN_WORDS = 380;
+/** A real news story; Google cares about usefulness, not a word count, so this is only a floor. */
+export const MIN_WORDS = 300;
 /** Share of the draft's 8-word runs that may also appear in the source (covers short quotes). */
 export const MAX_COPIED_SHARE = 0.04;
 

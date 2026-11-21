@@ -5,14 +5,26 @@ import { cn } from "@/lib/utils";
 import { runDeskNow, type RunState } from "./actions";
 
 export function RunNowForm() {
-  const [state, action, pending] = useActionState<RunState>(runDeskNow, null);
+  // A timeout or a page from before the last deploy throws instead of returning: show it here
+  // rather than replacing the whole admin page with an error screen.
+  const [state, action, pending] = useActionState<RunState>(async () => {
+    try {
+      return await runDeskNow();
+    } catch {
+      return {
+        ok: false,
+        message:
+          "The run didn't finish (it may have timed out, or the site was just updated). Reload the page and check Recent activity.",
+      };
+    }
+  }, null);
   return (
     <form action={action} className="flex flex-wrap items-center gap-3">
       <button
         disabled={pending}
         className="border-border hover:bg-surface-2 h-11 rounded-full border px-5 text-sm font-semibold disabled:opacity-60"
       >
-        {pending ? "Writing a story… (up to 2 min)" : "Write one story now"}
+        {pending ? "Writing a story… (up to 4 min)" : "Write one story now"}
       </button>
       <p
         role="status"

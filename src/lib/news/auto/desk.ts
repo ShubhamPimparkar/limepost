@@ -32,6 +32,8 @@ export type DeskResult = {
 
 const FRESH_HOURS = 8;
 const MAX_FETCH_TRIES = 3;
+/** Stay well inside the function's time limit (maxDuration 300 s). */
+const BUDGET_MS = 240_000;
 
 export async function loadAutomationSettings(db: SupabaseClient): Promise<AutomationSettings> {
   const { data } = await db
@@ -71,6 +73,7 @@ export async function runAutoDesk(
   options: { force?: boolean; now?: Date } = {},
 ): Promise<DeskResult> {
   const now = options.now ?? new Date();
+  const started = Date.now();
   const settings = await loadAutomationSettings(db);
   if (settings.mode === "off" && !options.force)
     return { status: "off", message: "Automation is switched off." };
@@ -188,12 +191,13 @@ export async function runAutoDesk(
 
   // Find a story whose full article can be read (paywalled or blocked pages are skipped).
   for (const pick of ranked.slice(0, MAX_FETCH_TRIES)) {
+    if (Date.now() - started > 60_000) break;
     const article = await fetchArticleText(pick.url);
     if (!article) {
       await mark(pick.id, "Skipped: source article couldn't be read");
       continue;
     }
-    return writeStory(db, settings, pick, article.text);
+    return writeStory(db, settings, pick, article.text, started);
   }
   return {
     status: "skipped",
@@ -206,6 +210,7 @@ async function writeStory(
   settings: AutomationSettings,
   pick: Candidate & { outlets: number },
   sourceText: string,
+  started: number,
 ): Promise<DeskResult> {
   const authorId = settings.authorId!;
   const topic = getCategory(pick.categorySlug)?.name ?? pick.categorySlug;
@@ -214,6 +219,9 @@ async function writeStory(
       .from("news_items")
       .update({ auto_attempted_at: new Date().toISOString(), auto_note: note, ...extra })
       .eq("id", pick.id);
+
+  // Leave a trace first, so a crash or timeout shows up in Recent activity and isn't retried forever.
+  await mark("Writing… (if this stays, the run timed out or crashed)");
 
   let draft;
   try {
@@ -226,6 +234,7 @@ async function writeStory(
       sourceText,
     });
   } catch (err) {
+    console.error("[auto-desk] draft failed", err);
     await mark(`Failed: ${err instanceof Error ? err.message.slice(0, 160) : "AI error"}`);
     return { status: "failed", message: "The AI draft failed.", newsItemId: pick.id };
   }
@@ -243,11 +252,23 @@ async function writeStory(
     return { status: "failed", message: `Draft rejected: ${quality.reason}.`, newsItemId: pick.id };
   }
 
-  const cover = await Promise.race([
-    // Imported covers go in their own storage folder (the service role writes them).
-    pickCover(db, "auto-desk", { title, excerpt: draft.standfirst, topic }).catch(() => null),
-    new Promise<null>((resolve) => setTimeout(() => resolve(null), 25_000)),
-  ]);
+  // A cover if there's time left; the editor can add one in review otherwise.
+  const remaining = BUDGET_MS - (Date.now() - started);
+  const cover =
+    remaining > 20_000
+      ? await Promise.race([
+          // Imported covers go in their own storage folder (the service role writes them).
+          pickCover(
+            db,
+            "auto-desk",
+            { title, excerpt: draft.standfirst, topic },
+            { ai: false },
+          ).catch(() => null),
+          new Promise<null>((resolve) =>
+            setTimeout(() => resolve(null), Math.min(30_000, remaining - 10_000)),
+          ),
+        ])
+      : null;
 
   const publish = settings.mode === "publish";
   const nowIso = new Date().toISOString();

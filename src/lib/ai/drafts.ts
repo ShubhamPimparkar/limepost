@@ -203,7 +203,8 @@ SOURCE>>>
 How to use the source text:
 - First pull out the concrete facts: who, what, when, where, numbers, amounts, dates, names, official
   statements and what happens next. Use those specifics — the article must be informative, not vague.
-- Then write a NEW article (about 450–750 words) with your own structure and your own sentences. Do not
+- Then write a NEW article of 550–800 words (never under 500) with your own structure and your own
+  sentences: 4–5 sections, each with a short heading and 2–3 paragraphs. Do not
   follow the source paragraph by paragraph and do not paraphrase it sentence by sentence.
 - You may quote at most two short phrases or sentences (under 25 words each) from people named in the
   source, in quotation marks and attributed to the speaker as reported by ${input.sourceName}.
