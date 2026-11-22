@@ -9,6 +9,7 @@ import { getCategory } from "@/lib/categories";
 import { readingTime } from "@/lib/format";
 import { generateAiCover, isAiCoverConfigured } from "@/lib/images/ai-cover";
 import { pickCover } from "@/lib/images/auto";
+import { importSourceImage } from "@/lib/images/import";
 import { fetchArticleText } from "@/lib/news/article-text";
 import { rankCandidates, type Candidate } from "./pick";
 import { checkDraft } from "./quality";
@@ -22,6 +23,8 @@ export type AutomationSettings = {
   authorId: string | null;
   startHour: number;
   endHour: number;
+  /** Use the source article's own lead image as the cover (opt-in; see the Automation page). */
+  sourceImages: boolean;
 };
 
 export type DeskResult = {
@@ -39,7 +42,7 @@ const BUDGET_MS = 240_000;
 export async function loadAutomationSettings(db: SupabaseClient): Promise<AutomationSettings> {
   const { data } = await db
     .from("newsroom_automation")
-    .select("mode, daily_cap, category_slugs, author_id, start_hour, end_hour")
+    .select("mode, daily_cap, category_slugs, author_id, start_hour, end_hour, source_images")
     .eq("id", 1)
     .maybeSingle();
   const row = data as {
@@ -49,6 +52,7 @@ export async function loadAutomationSettings(db: SupabaseClient): Promise<Automa
     author_id: string | null;
     start_hour: number;
     end_hour: number;
+    source_images: boolean;
   } | null;
   return {
     mode: row?.mode ?? "off",
@@ -57,6 +61,7 @@ export async function loadAutomationSettings(db: SupabaseClient): Promise<Automa
     authorId: row?.author_id ?? null,
     startHour: row?.start_hour ?? 6,
     endHour: row?.end_hour ?? 23,
+    sourceImages: row?.source_images ?? false,
   };
 }
 
@@ -198,7 +203,7 @@ export async function runAutoDesk(
       await mark(pick.id, "Skipped: source article couldn't be read");
       continue;
     }
-    return writeStory(db, settings, pick, article.text, started);
+    return writeStory(db, settings, pick, article, started);
   }
   return {
     status: "skipped",
@@ -210,9 +215,10 @@ async function writeStory(
   db: SupabaseClient,
   settings: AutomationSettings,
   pick: Candidate & { outlets: number },
-  sourceText: string,
+  article: { text: string; image?: string },
   started: number,
 ): Promise<DeskResult> {
+  const sourceText = article.text;
   const authorId = settings.authorId!;
   const topic = getCategory(pick.categorySlug)?.name ?? pick.categorySlug;
   const mark = (note: string, extra: Record<string, unknown> = {}) =>
@@ -259,7 +265,21 @@ async function writeStory(
   const withTimeout = <T>(p: Promise<T | null>, ms: number) =>
     Promise.race([p.catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
   let cover = null;
-  if (isAiCoverConfigured() && remaining() > 30_000) {
+  if (settings.sourceImages && article.image && remaining() > 20_000) {
+    cover = await withTimeout(
+      importSourceImage(db, "auto-desk", {
+        url: article.image,
+        sourceName: pick.sourceName,
+        articleUrl: pick.url,
+        title,
+      }).catch((err) => {
+        console.error("[auto-desk] source image failed", err);
+        return null;
+      }),
+      Math.min(25_000, remaining() - 10_000),
+    );
+  }
+  if (!cover && isAiCoverConfigured() && remaining() > 30_000) {
     cover = await withTimeout(
       generateAiCover(db, { idea: draft.coverIdea, title, topic }).catch((err) => {
         console.error("[auto-desk] AI cover failed", err);

@@ -12,6 +12,8 @@ import { isStaffRole } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/auth/viewer";
 import { getCategory } from "@/lib/categories";
 import { pickCover } from "@/lib/images/auto";
+import { importSourceImage } from "@/lib/images/import";
+import { loadAutomationSettings } from "@/lib/news/auto/desk";
 import { readingTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -57,8 +59,9 @@ export async function promoteWithAi(formData: FormData) {
   if (item.post_id) redirect(`/admin/posts/${item.post_id}`);
 
   let draft: AiDraft;
+  let article: Awaited<ReturnType<typeof fetchArticleText>> = null;
   try {
-    const article = await fetchArticleText(item.url);
+    article = await fetchArticleText(item.url);
     draft = await draftFromNews({
       title: item.title,
       summary: item.summary,
@@ -72,18 +75,35 @@ export async function promoteWithAi(formData: FormData) {
   }
 
   const title = draft.headlines[0] ?? item.title;
-  // A free, credited cover image (Openverse) — best effort, never blocks the draft.
   const userId = (await getViewer())?.userId;
-  const cover = userId
-    ? await Promise.race([
-        pickCover(supabase, userId, {
-          title,
-          excerpt: draft.standfirst,
-          topic: getCategory(item.categories.slug)?.name,
-        }).catch(() => null),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), 25_000)),
-      ])
-    : null;
+  const topicName = getCategory(item.categories.slug)?.name ?? item.categories.slug;
+  // The source's own lead image when an editor has switched that on in Automation…
+  const { sourceImages } = await loadAutomationSettings(supabase);
+  const sourceCover =
+    userId && sourceImages && article?.image
+      ? await Promise.race([
+          importSourceImage(supabase, userId, {
+            url: article.image,
+            sourceName: item.news_sources.name,
+            articleUrl: item.url,
+            title,
+          }).catch(() => null),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 20_000)),
+        ])
+      : null;
+  // …otherwise a free, credited photo — best effort, never blocks the draft.
+  const cover = sourceCover
+    ? sourceCover
+    : userId
+      ? await Promise.race([
+          pickCover(supabase, userId, {
+            title,
+            excerpt: draft.standfirst,
+            topic: topicName,
+          }).catch(() => null),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 25_000)),
+        ])
+      : null;
   const created = await insertPostWithUniqueSlug(supabase, title, {
     category_id: item.category_id,
     author_id: me.id,

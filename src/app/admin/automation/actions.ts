@@ -19,6 +19,7 @@ const Settings = z
     authorId: z.string().uuid(),
     startHour: z.coerce.number().int().min(0).max(23),
     endHour: z.coerce.number().int().min(1).max(24),
+    sourceImages: z.boolean(),
   })
   .refine((v) => v.endHour > v.startHour, { message: "hours" });
 
@@ -32,6 +33,7 @@ export async function saveAutomation(formData: FormData) {
     authorId: formData.get("authorId"),
     startHour: formData.get("startHour"),
     endHour: formData.get("endHour"),
+    sourceImages: formData.get("sourceImages") === "on",
   });
   if (!parsed.success) redirect("/admin/automation?error=invalid");
   const v = parsed.data;
@@ -56,6 +58,7 @@ export async function saveAutomation(formData: FormData) {
       author_id: v.authorId,
       start_hour: v.startHour,
       end_hour: v.endHour,
+      source_images: v.sourceImages,
       updated_at: new Date().toISOString(),
       updated_by: viewer.profile.id,
     })

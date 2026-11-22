@@ -112,8 +112,8 @@ export default async function AutomationPage({ searchParams }: Props) {
       <p className="text-muted text-sm">
         Covers:{" "}
         {aiCovers
-          ? "AI illustrations (Cloudflare FLUX.1 schnell), with a free photo as backup."
-          : "free photos (Unsplash, Pexels, Openverse). Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_AI_TOKEN for AI illustrations."}
+          ? `${settings.sourceImages ? "the source's own image when it has one, then " : ""}AI illustrations (Cloudflare FLUX.1 schnell).`
+          : `${settings.sourceImages ? "the source's own image when it has one, then " : ""}free photos (Unsplash, Pexels, Openverse). Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_AI_TOKEN for AI illustrations.`}
       </p>
       {params.saved ? (
         <p role="status" className="text-accent-ink text-sm font-semibold">
@@ -230,6 +230,29 @@ export default async function AutomationPage({ searchParams }: Props) {
               </label>
             ))}
           </div>
+        </fieldset>
+
+        <fieldset className="border-border rounded-xl border p-4">
+          <legend className="px-1 text-sm font-medium">Cover images</legend>
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              name="sourceImages"
+              defaultChecked={settings.sourceImages}
+              className="mt-1"
+            />
+            <span>
+              <span className="font-medium">Use the source article&apos;s own cover image</span>
+              <span className="text-muted block text-sm">
+                Copies the outlet&apos;s lead image (credited &ldquo;Image: Outlet&rdquo; and linked
+                to their story) for auto drafts and AI promotes from the inbox. Falls back to an AI
+                illustration or free photo when there isn&apos;t one. These images usually belong to
+                the outlet or a photo agency (Reuters, AP, Getty, PTI) and a credit is not a
+                licence: you take on the risk of copyright claims, takedowns and AdSense policy
+                strikes.
+              </span>
+            </span>
+          </label>
         </fieldset>
 
         <div>

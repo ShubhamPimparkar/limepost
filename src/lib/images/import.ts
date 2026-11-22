@@ -100,3 +100,42 @@ export async function importFreeImage(
 
   return { url: db.storage.from("post-images").getPublicUrl(path).data.publicUrl, ...credit };
 }
+
+/**
+ * Copies a news outlet's own lead image into storage, credited to the outlet and linked to the
+ * article. Only used when an editor has switched "Use the source's cover image" on in Automation:
+ * these pictures are the outlet's (or an agency's) copyright and are not licensed to us.
+ * Small images (logos, placeholders) are skipped.
+ */
+export async function importSourceImage(
+  db: SupabaseClient,
+  folder: string,
+  img: { url: string; sourceName: string; articleUrl: string; title: string },
+): Promise<ImportedCover | null> {
+  const url = safeImageUrl(img.url);
+  if (!url) return null;
+  const original = await download(url);
+  try {
+    const sharp = (await import("sharp")).default;
+    const meta = await sharp(original.bytes).metadata();
+    if ((meta.width ?? 0) < 600 || (meta.height ?? 0) < 300) return null;
+  } catch {
+    return null;
+  }
+  const { bytes, type } = await shrink(original.bytes, original.type);
+  if (bytes.length > MAX_STORED) return null;
+  const ext = type.split("/")[1]!.replace("jpeg", "jpg");
+  const path = `${folder}/source-${crypto.randomUUID().slice(0, 10)}.${ext}`;
+  const { error } = await db.storage
+    .from("post-images")
+    .upload(path, bytes, { contentType: type, cacheControl: "31536000", upsert: false });
+  if (error) throw new Error(`Upload failed: ${error.message}`);
+  return {
+    url: db.storage.from("post-images").getPublicUrl(path).data.publicUrl,
+    alt: img.title.slice(0, 200),
+    credit: `Image: ${img.sourceName}`,
+    // cover_credit_url must be https (database check); nearly every outlet serves both.
+    creditUrl: img.articleUrl.replace(/^http:\/\//i, "https://"),
+    licenseUrl: null,
+  };
+}
