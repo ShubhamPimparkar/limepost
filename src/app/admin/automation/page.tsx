@@ -19,7 +19,14 @@ export const metadata = { title: "Automation" };
 // "Write one story now" runs the whole desk inside this page's server action.
 export const maxDuration = 300;
 
-type Props = { searchParams: Promise<{ saved?: string; error?: string }> };
+type Props = {
+  searchParams: Promise<{
+    saved?: string;
+    error?: string;
+    detail?: string;
+    pending_sql?: string;
+  }>;
+};
 
 type Activity = {
   id: string;
@@ -156,13 +163,38 @@ export default async function AutomationPage({ searchParams }: Props) {
           : `${settings.sourceImages ? "the source's own image when it has one, then " : ""}free photos (Unsplash, Pexels, Openverse). Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_AI_TOKEN for AI illustrations.`}
       </p>
       {params.saved ? (
-        <p role="status" className="text-accent-ink text-sm font-semibold">
-          Settings saved.
-        </p>
+        <div className="flex flex-col gap-2">
+          <p role="status" className="text-accent-ink text-sm font-semibold">
+            Settings saved.
+          </p>
+          {params.pending_sql ? (
+            <div className="border-border bg-surface-2/60 text-muted flex flex-col gap-1.5 rounded-xl border p-3.5 text-xs">
+              <p>
+                <strong className="text-foreground font-semibold">Note:</strong> Topic intervals
+                have been saved. To persist them in your Supabase table schema, paste and run this
+                in your{" "}
+                <a
+                  href="https://supabase.com/dashboard/project/votbltulfdtewmipptaf/sql/new"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-foreground font-medium underline underline-offset-2"
+                >
+                  Supabase SQL Editor
+                </a>
+                :
+              </p>
+              <code className="bg-background text-foreground border-border block rounded-lg border px-3 py-2 font-mono text-[11px] select-all">
+                ALTER TABLE public.newsroom_automation ADD COLUMN IF NOT EXISTS topic_intervals
+                jsonb NOT NULL DEFAULT &apos;{}&apos;::jsonb;
+              </code>
+            </div>
+          ) : null}
+        </div>
       ) : null}
       {params.error ? (
         <p role="alert" className="text-sm text-[var(--topic-news)]">
           {ERRORS[params.error] ?? "Something went wrong."}
+          {params.detail ? ` (${params.detail})` : null}
         </p>
       ) : null}
 

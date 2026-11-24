@@ -7,6 +7,7 @@ import { coverColumns, insertPostWithUniqueSlug, syncDraftTags } from "@/lib/ai/
 import { aiUsedToday, dailyAiLimit, logAiUse, startOfTodayIst } from "@/lib/ai/usage";
 import { categories, getCategory } from "@/lib/categories";
 import { DEFAULT_TOPIC_INTERVAL, isTopicDue, topicRemainingMinutes } from "./schedule";
+import { readLocalTopicIntervals } from "./storage";
 export * from "./schedule";
 import { readingTime } from "@/lib/format";
 import { generateAiCover, isAiCoverConfigured } from "@/lib/images/ai-cover";
@@ -64,7 +65,7 @@ export async function loadAutomationSettings(db: SupabaseClient): Promise<Automa
   } | null;
 
   // Fallback if column topic_intervals is not yet added in the database
-  if (error && error.code === "42703") {
+  if (error) {
     const fallback = await db
       .from("newsroom_automation")
       .select("mode, daily_cap, category_slugs, author_id, start_hour, end_hour, source_images")
@@ -80,6 +81,12 @@ export async function loadAutomationSettings(db: SupabaseClient): Promise<Automa
     if (!Number.isNaN(num) && num >= 1 && num <= 168) {
       topicIntervals[k] = Math.round(num);
     }
+  }
+
+  // If database didn't have topic_intervals (e.g. column not yet added to DB), check local file fallback
+  if (Object.keys(topicIntervals).length === 0) {
+    const local = await readLocalTopicIntervals();
+    Object.assign(topicIntervals, local);
   }
 
   return {

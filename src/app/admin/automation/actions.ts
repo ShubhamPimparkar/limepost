@@ -8,6 +8,7 @@ import { isEditorRole } from "@/lib/auth/roles";
 import { categories } from "@/lib/categories";
 import { fillMissingCovers, isAiCoverConfigured } from "@/lib/images/ai-cover";
 import { DEFAULT_TOPIC_INTERVAL, runAutoDesk } from "@/lib/news/auto/desk";
+import { writeLocalTopicIntervals } from "@/lib/news/auto/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -89,18 +90,34 @@ export async function saveAutomation(formData: FormData) {
     updated_by: viewer.profile.id,
   };
 
-  let { error } = await supabase.from("newsroom_automation").update(updatePayload).eq("id", 1);
+  // Persist topic intervals in the local storage fallback so settings are kept
+  // even if the remote Postgres table has not yet run the topic_intervals migration.
+  await writeLocalTopicIntervals(v.topicIntervals);
 
-  if (error && error.code === "42703") {
+  let { error } = await supabase.from("newsroom_automation").update(updatePayload).eq("id", 1);
+  let pendingSql = false;
+
+  if (
+    error &&
+    (error.code === "PGRST204" ||
+      error.code === "42703" ||
+      error.message?.includes("topic_intervals"))
+  ) {
     // If topic_intervals column doesn't exist yet on the remote DB, retry without it
     delete updatePayload.topic_intervals;
     const retry = await supabase.from("newsroom_automation").update(updatePayload).eq("id", 1);
     error = retry.error;
+    if (!error) {
+      pendingSql = true;
+    }
   }
 
-  if (error) redirect("/admin/automation?error=save");
+  if (error) {
+    console.error("[saveAutomation] error saving newsroom automation:", error);
+    redirect("/admin/automation?error=save&detail=" + encodeURIComponent(error.message || ""));
+  }
   revalidatePath("/admin/automation");
-  redirect("/admin/automation?saved=1");
+  redirect(pendingSql ? "/admin/automation?saved=1&pending_sql=1" : "/admin/automation?saved=1");
 }
 
 export type RunState = { ok: boolean; message: string } | null;

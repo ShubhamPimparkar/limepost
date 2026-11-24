@@ -1,0 +1,10 @@
+{
+  "news": 1,
+  "tech": 2,
+  "sports": 2,
+  "movies-tv": 3,
+  "business": 2,
+  "science": 3,
+  "lifestyle": 4,
+  "gaming": 4
+}
