@@ -5,7 +5,9 @@ import { draftFromNews } from "@/lib/ai/drafts";
 import { isAiConfigured } from "@/lib/ai/gemini";
 import { coverColumns, insertPostWithUniqueSlug, syncDraftTags } from "@/lib/ai/save";
 import { aiUsedToday, dailyAiLimit, logAiUse, startOfTodayIst } from "@/lib/ai/usage";
-import { getCategory } from "@/lib/categories";
+import { categories, getCategory } from "@/lib/categories";
+import { DEFAULT_TOPIC_INTERVAL, isTopicDue, topicRemainingMinutes } from "./schedule";
+export * from "./schedule";
 import { readingTime } from "@/lib/format";
 import { generateAiCover, isAiCoverConfigured } from "@/lib/images/ai-cover";
 import { pickCover } from "@/lib/images/auto";
@@ -25,6 +27,8 @@ export type AutomationSettings = {
   endHour: number;
   /** Use the source article's own lead image as the cover (opt-in; see the Automation page). */
   sourceImages: boolean;
+  /** Hourly interval for each topic slug, e.g. { news: 1, tech: 2 }. Defaults to 2h. */
+  topicIntervals: Record<string, number>;
 };
 
 export type DeskResult = {
@@ -40,12 +44,15 @@ const MAX_FETCH_TRIES = 3;
 const BUDGET_MS = 240_000;
 
 export async function loadAutomationSettings(db: SupabaseClient): Promise<AutomationSettings> {
-  const { data } = await db
+  const { data, error } = await db
     .from("newsroom_automation")
-    .select("mode, daily_cap, category_slugs, author_id, start_hour, end_hour, source_images")
+    .select(
+      "mode, daily_cap, category_slugs, author_id, start_hour, end_hour, source_images, topic_intervals",
+    )
     .eq("id", 1)
     .maybeSingle();
-  const row = data as {
+
+  let row = data as {
     mode: AutomationMode;
     daily_cap: number;
     category_slugs: string[];
@@ -53,7 +60,28 @@ export async function loadAutomationSettings(db: SupabaseClient): Promise<Automa
     start_hour: number;
     end_hour: number;
     source_images: boolean;
+    topic_intervals?: Record<string, number> | null;
   } | null;
+
+  // Fallback if column topic_intervals is not yet added in the database
+  if (error && error.code === "42703") {
+    const fallback = await db
+      .from("newsroom_automation")
+      .select("mode, daily_cap, category_slugs, author_id, start_hour, end_hour, source_images")
+      .eq("id", 1)
+      .maybeSingle();
+    row = fallback.data as typeof row;
+  }
+
+  const rawIntervals = (row?.topic_intervals ?? {}) as Record<string, unknown>;
+  const topicIntervals: Record<string, number> = {};
+  for (const [k, v] of Object.entries(rawIntervals)) {
+    const num = Number(v);
+    if (!Number.isNaN(num) && num >= 1 && num <= 168) {
+      topicIntervals[k] = Math.round(num);
+    }
+  }
+
   return {
     mode: row?.mode ?? "off",
     dailyCap: row?.daily_cap ?? 8,
@@ -62,6 +90,7 @@ export async function loadAutomationSettings(db: SupabaseClient): Promise<Automa
     startHour: row?.start_hour ?? 6,
     endHour: row?.end_hour ?? 23,
     sourceImages: row?.source_images ?? false,
+    topicIntervals,
   };
 }
 
@@ -104,13 +133,70 @@ export async function runAutoDesk(
   if (autoToday.length >= settings.dailyCap)
     return { status: "idle", message: `Daily limit reached (${settings.dailyCap}).` };
 
-  // Spread stories across the working day instead of writing them all at once.
-  const gapMinutes = Math.floor(
-    ((settings.endHour - settings.startHour) * 60 * 0.8) / settings.dailyCap,
-  );
-  const last = autoToday[0] ? Date.parse(autoToday[0].created_at) : 0;
-  if (!options.force && now.getTime() - last < gapMinutes * 60_000)
-    return { status: "idle", message: `Next story due about ${gapMinutes} min after the last.` };
+  // Cooldown between stories: ensure at least 10 minutes between auto-drafts to avoid clustering.
+  const lastAny = autoToday[0] ? Date.parse(autoToday[0].created_at) : 0;
+  const MIN_COOLDOWN_MS = 10 * 60_000;
+  if (!options.force && now.getTime() - lastAny < MIN_COOLDOWN_MS) {
+    const waitMins = Math.max(1, Math.ceil((MIN_COOLDOWN_MS - (now.getTime() - lastAny)) / 60_000));
+    return {
+      status: "idle",
+      message: `Cooling down after recent story; next check in about ${waitMins} min.`,
+    };
+  }
+
+  // Check which topics are enabled and due according to their hourly intervals.
+  const allowed = new Set(settings.categorySlugs);
+  const isTopicAllowed = (slug: string) =>
+    !allowed.has("__none__") && (allowed.size === 0 || allowed.has(slug));
+  const activeCategories = categories.filter((c) => isTopicAllowed(c.slug));
+  if (activeCategories.length === 0)
+    return { status: "idle", message: "No topics are enabled for automation." };
+
+  const fortyEightHoursAgo = new Date(now.getTime() - 48 * 3_600_000).toISOString();
+  const { data: recentTopicPosts } = await db
+    .from("posts")
+    .select("created_at, categories!inner(slug)")
+    .eq("auto_drafted", true)
+    .gte("created_at", fortyEightHoursAgo)
+    .order("created_at", { ascending: false });
+
+  const lastPostTimeByTopic: Record<string, number> = {};
+  for (const p of (recentTopicPosts ?? []) as unknown as {
+    created_at: string;
+    categories: { slug: string };
+  }[]) {
+    const slug = p.categories.slug;
+    if (!(slug in lastPostTimeByTopic)) {
+      lastPostTimeByTopic[slug] = Date.parse(p.created_at);
+    }
+  }
+
+  const dueTopics = new Set<string>();
+  for (const c of activeCategories) {
+    const intervalHours = settings.topicIntervals[c.slug] ?? DEFAULT_TOPIC_INTERVAL;
+    const lastTime = lastPostTimeByTopic[c.slug];
+    if (isTopicDue(lastTime, intervalHours, now.getTime())) {
+      dueTopics.add(c.slug);
+    }
+  }
+
+  if (!options.force && dueTopics.size === 0) {
+    let earliestRemainingMinutes = Infinity;
+    let earliestTopicName = "";
+    for (const c of activeCategories) {
+      const intervalHours = settings.topicIntervals[c.slug] ?? DEFAULT_TOPIC_INTERVAL;
+      const lastTime = lastPostTimeByTopic[c.slug];
+      const remainingMin = topicRemainingMinutes(lastTime, intervalHours, now.getTime());
+      if (remainingMin > 0 && remainingMin < earliestRemainingMinutes) {
+        earliestRemainingMinutes = remainingMin;
+        earliestTopicName = c.name;
+      }
+    }
+    return {
+      status: "idle",
+      message: `Next topic (${earliestTopicName}) due in about ${earliestRemainingMinutes} min.`,
+    };
+  }
 
   const { count: attemptsToday } = await db
     .from("news_items")
@@ -158,10 +244,11 @@ export async function runAutoDesk(
     news_sources: { name: string; active: boolean };
     categories: { slug: string };
   };
-  const allowed = new Set(settings.categorySlugs);
   const candidates: Candidate[] = ((items ?? []) as unknown as ItemRow[])
     .filter((r) => r.news_sources.active && /^https?:\/\//i.test(r.url))
-    .filter((r) => allowed.size === 0 || allowed.has(r.categories.slug))
+    .filter((r) =>
+      options.force ? isTopicAllowed(r.categories.slug) : dueTopics.has(r.categories.slug),
+    )
     .map((r) => ({
       id: r.id,
       title: r.title,
@@ -173,6 +260,15 @@ export async function runAutoDesk(
       categorySlug: r.categories.slug,
       publishedAt: r.published_at,
     }));
+
+  if (candidates.length === 0) {
+    return {
+      status: "idle",
+      message: options.force
+        ? "No fresh stories to write."
+        : "No fresh stories to write for due topics.",
+    };
+  }
 
   const topicCountsToday: Record<string, number> = {};
   for (const p of autoToday)

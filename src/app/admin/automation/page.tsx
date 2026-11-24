@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { saveAutomation } from "./actions";
 import { FillCoversForm, RunNowForm } from "./run-form";
+import { TopicSchedule, type TopicStat } from "./topic-schedule";
 import { requireStaff } from "@/lib/admin/queries";
 import { isEditorRole } from "@/lib/auth/roles";
 import { categories } from "@/lib/categories";
@@ -10,6 +11,7 @@ import { startOfTodayIst } from "@/lib/ai/usage";
 import { isAiConfigured } from "@/lib/ai/gemini";
 import { isAiCoverConfigured } from "@/lib/images/ai-cover";
 import { loadAutomationSettings } from "@/lib/news/auto/desk";
+import { recentCutoffIso } from "@/lib/news/auto/schedule";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -61,28 +63,60 @@ export default async function AutomationPage({ searchParams }: Props) {
   const params = await searchParams;
   const supabase = await createClient();
 
-  const [settings, { data: staff }, { data: activity }, { count: draftedToday }] =
-    await Promise.all([
-      loadAutomationSettings(supabase),
-      supabase
-        .from("profiles")
-        .select("id, display_name, role")
-        .neq("role", "reader")
-        .order("display_name"),
-      supabase
-        .from("news_items")
-        .select(
-          "id, title, auto_note, auto_attempted_at, news_sources!inner(name), posts:post_id(id, title, status)",
-        )
-        .not("auto_attempted_at", "is", null)
-        .order("auto_attempted_at", { ascending: false })
-        .limit(25),
-      supabase
-        .from("posts")
-        .select("id", { count: "exact", head: true })
-        .eq("auto_drafted", true)
-        .gte("created_at", startOfTodayIst()),
-    ]);
+  const fortyEightHoursAgo = recentCutoffIso(48);
+  const [
+    settings,
+    { data: staff },
+    { data: activity },
+    { count: draftedToday },
+    { data: recentAutoPosts },
+  ] = await Promise.all([
+    loadAutomationSettings(supabase),
+    supabase
+      .from("profiles")
+      .select("id, display_name, role")
+      .neq("role", "reader")
+      .order("display_name"),
+    supabase
+      .from("news_items")
+      .select(
+        "id, title, auto_note, auto_attempted_at, news_sources!inner(name), posts:post_id(id, title, status)",
+      )
+      .not("auto_attempted_at", "is", null)
+      .order("auto_attempted_at", { ascending: false })
+      .limit(25),
+    supabase
+      .from("posts")
+      .select("id", { count: "exact", head: true })
+      .eq("auto_drafted", true)
+      .gte("created_at", startOfTodayIst()),
+    supabase
+      .from("posts")
+      .select("created_at, categories!inner(slug)")
+      .eq("auto_drafted", true)
+      .gte("created_at", fortyEightHoursAgo)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const todayIso = startOfTodayIst();
+  const topicStats: Record<string, TopicStat> = {};
+  for (const c of categories) {
+    topicStats[c.slug] = { lastDraftedAt: null, countToday: 0 };
+  }
+  for (const p of (recentAutoPosts ?? []) as unknown as {
+    created_at: string;
+    categories: { slug: string };
+  }[]) {
+    const slug = p.categories.slug;
+    if (topicStats[slug]) {
+      if (!topicStats[slug].lastDraftedAt) {
+        topicStats[slug].lastDraftedAt = p.created_at;
+      }
+      if (p.created_at >= todayIso) {
+        topicStats[slug].countToday++;
+      }
+    }
+  }
 
   const setup = [
     !createAdminClient() && "SUPABASE_SERVICE_ROLE_KEY",
@@ -91,6 +125,11 @@ export default async function AutomationPage({ searchParams }: Props) {
   ].filter(Boolean);
   const aiCovers = isAiCoverConfigured();
   const chosen = new Set(settings.categorySlugs);
+  const initialSelectedSlugs = chosen.has("__none__")
+    ? []
+    : chosen.size === 0
+      ? categories.map((c) => c.slug)
+      : categories.map((c) => c.slug).filter((s) => chosen.has(s));
   const rows = (activity ?? []) as unknown as Activity[];
 
   return (
@@ -98,9 +137,10 @@ export default async function AutomationPage({ searchParams }: Props) {
       <div>
         <h1 className="font-display text-3xl font-bold">Automation</h1>
         <p className="text-muted mt-1 text-sm">
-          The automated desk picks the most-covered fresh story from the news inbox every 30
-          minutes, writes it from the full source article, checks it for length and copying, adds a
-          cover, tags and SEO, and saves it. One story per run, spread across the working day.
+          The automated desk drafts or publishes fresh stories according to each topic&apos;s hourly
+          schedule (e.g. every 1 or 2 hours). It checks the news inbox every 30 minutes, writes the
+          best story from the source article, checks it for quality, adds a cover and SEO, and saves
+          it.
         </p>
       </div>
 
@@ -215,22 +255,12 @@ export default async function AutomationPage({ searchParams }: Props) {
           </label>
         </div>
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium">Topics</legend>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            {categories.map((c) => (
-              <label key={c.slug} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  name="categories"
-                  value={c.slug}
-                  defaultChecked={chosen.size === 0 || chosen.has(c.slug)}
-                />
-                {c.name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <TopicSchedule
+          categories={categories}
+          initialSelectedSlugs={initialSelectedSlugs}
+          initialIntervals={settings.topicIntervals}
+          topicStats={topicStats}
+        />
 
         <fieldset className="border-border rounded-xl border p-4">
           <legend className="px-1 text-sm font-medium">Cover images</legend>
